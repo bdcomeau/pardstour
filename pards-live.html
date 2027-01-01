@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
-<!-- pards-live-v1.48 -->
+<!-- pards-live-v1.49 -->
+<!-- live-v1.49 (FR-452, s338): 🌍 the International on a match link — offer / called / final, rules, amount in play, and the hole-18 table (not called vs called) from the caller's side, read-only. The phone computes it (client v1058.0 ptIntlView); this page only paints. -->
 <!-- v1.48 (B-401, s331): THE COUNTBACK REACHES PARDS LIVE. Equal to par on a gross board is split by his countback (both finished,
      18 back to 1, the worse score on the hole takes the place — the client's ptCountback rule); a tie the board cannot split shares its
      number ("T4"). It had been split by NAME. -->
@@ -365,7 +366,7 @@ button.go { width:100%; margin-top:9px; padding:13px; font-size:14px; font-weigh
    ============================================================ */
 'use strict';
 var API = 'https://pards-tour-api.bdapple.workers.dev';
-var LIVE_VERSION = 'live-v1.48';
+var LIVE_VERSION = 'live-v1.49';
 /* ⭐ THE POLL CADENCE, ONE PRODUCER. Measured on live D1: one board poll
    reads 61 rows for a 30-team board. A hundred spectators at 30 s spend 73%
    of the enforced 5M free-tier day on this one read; at 90 s they spend 24%.
@@ -2308,6 +2309,34 @@ function matchGrid(sn, m) {
   h += '<div class="mgBan">' + (g.done ? (tot > 0 ? esc(A) + ' win $' + Math.abs(tot) : tot < 0 ? esc(B) + ' win $' + Math.abs(tot) : 'All square — $0') : (lead > 0 ? '📊 ' + esc(A) + ' leading in $' + Math.abs(lead) + ' of games' : lead < 0 ? '📊 ' + esc(B) + ' leading in $' + Math.abs(lead) + ' of games' : '📊 All square so far')) + '</div>';
   return h;
 }
+/* ⭐⭐ FR-452 (live v1.49, s338) — THE INTERNATIONAL, READ-ONLY. The phone computes everything (ptIntlView → m.intl); this only paints.
+   Bruce: "It would be nice if the people that have the live link could take a peek and see which games were Internationaled, and what
+   the dollar amount implications are if they win, lose, or draw … read only … They would not be able to engage in International." */
+function intlHtml(m) {
+  var x = m && m.intl; if (!x || !x.st) return '';
+  var money = function (v) { v = Number(v || 0); return v === 0 ? '<span style="color:rgba(255,255,255,.55)">$0</span>' : '<span style="color:' + (v > 0 ? '#7ed957' : '#ff8a80') + ';font-weight:800">' + (v > 0 ? '+$' : '−$') + Math.abs(v) + '</span>'; };
+  var rules = x.rules ? ' · ' + esc(x.rules) + ' rules' : '';
+  var h = '<div style="margin:6px 0 8px;padding:9px 11px;border-radius:10px;border:1px solid rgba(91,164,230,.45);background:rgba(91,164,230,.1);font-size:12px;line-height:1.45;color:rgba(255,255,255,.85)">';
+  if (x.st === 'final') {
+    h += '<div style="font-weight:900;color:#9fd0ff">🌍 The International — final' + rules + '</div>'
+       + '<div style="margin-top:3px">' + (x.win ? esc(x.win) + ' win <b style="color:#f5e6b8">$' + esc(x.amt) + '</b> on this match' : 'All square — $0') + '</div>';
+  } else if (x.st === 'called') {
+    h += '<div style="font-weight:900;color:#9fd0ff">🌍 International called' + (x.caller ? ' by ' + esc(x.caller) : '') + rules + '</div>'
+       + (x.pot ? '<div style="margin-top:2px">$' + esc(x.pot) + ' of games rides on hole 18.</div>' : '');
+  } else {
+    h += '<div style="font-weight:900;color:#9fd0ff">🌍 International available to ' + esc(x.caller || '') + rules + '</div>'
+       + '<div style="margin-top:2px">$' + esc(x.pot) + ' of games is eligible. Not called yet.</div>';
+  }
+  if (x.rows && x.rows.length) {
+    h += '<table style="width:100%;margin-top:7px;border-collapse:collapse;font-size:11.5px"><thead><tr style="color:rgba(255,255,255,.5)"><th style="text-align:left;font-weight:700;padding:2px 0">Hole 18 result</th><th style="text-align:right;font-weight:700">Not called</th><th style="text-align:right;font-weight:700">Called 🌍</th></tr></thead><tbody>';
+    x.rows.forEach(function (r) {
+      var better = Number(r[2]) > Number(r[1]);
+      h += '<tr' + (better ? ' style="background:rgba(126,217,87,.08)"' : '') + '><td style="padding:3px 0;border-top:1px solid rgba(255,255,255,.07)">' + esc(r[0]) + '</td><td style="text-align:right;border-top:1px solid rgba(255,255,255,.07)">' + money(r[1]) + '</td><td style="text-align:right;border-top:1px solid rgba(255,255,255,.07)">' + money(r[2]) + '</td></tr>';
+    });
+    h += '</tbody></table><div style="margin-top:5px;font-size:10.5px;color:rgba(255,255,255,.5)">Amounts for ' + esc(x.caller || '') + ' (+ they win, − they pay). View only — the International is called on the scorer\'s phone.</div>';
+  }
+  return h + '</div>';
+}
 function loadMatch(code) {
   return jget(API + '/api/match-live/' + encodeURIComponent(code)).then(function (d) {
     S.match = code; S.code = code;
@@ -2337,7 +2366,8 @@ function loadMatch(code) {
         var A = _first(m.a), B = _first(m.b);
         var mid = 'mg' + mi, hasGrid = !!(m.grid && m.grid.pi && m.grid.pi.length);   /* FR-385 — tap the matchup for its card */
         h += '<div class="row" style="grid-template-columns:1fr 20px;' + (hasGrid ? '' : 'cursor:default;') + 'padding-bottom:2px"' + (hasGrid ? ' onclick="mtog(\'' + mid + '\')"' : '') + '><div class="nm" style="font-weight:800">' + esc(m.a) + ' <span style="color:rgba(255,255,255,.4);font-weight:600">vs</span> ' + esc(m.b)
-          + '<span style="float:right;color:rgba(201,168,76,.85);font-size:11px;font-weight:700">$' + esc(m.bet != null ? m.bet : '') + (m.press === 'manual' ? ' · manual press' : '') + '</span></div>' + (hasGrid ? chev(mid) : '<div></div>') + '</div>';
+          + '<span style="float:right;color:rgba(201,168,76,.85);font-size:11px;font-weight:700">' + (m.intl && (m.intl.st === 'called' || m.intl.st === 'final') ? '🌍 ' : '') + '$' + esc(m.bet != null ? m.bet : '') + (m.press === 'manual' ? ' · manual press' : '') + '</span></div>' + (hasGrid ? chev(mid) : '<div></div>') + '</div>';
+        h += intlHtml(m);   /* FR-452 — always visible, above the grid */
         if (hasGrid) h += '<div class="det" id="' + mid + '">' + matchGrid(sn, m) + '</div>';
         h += '<div id="ms' + mi + '"' + (hasGrid && S.open[mid] ? ' style="display:none"' : '') + '>';   /* FR-386 — the summary yields to the grid */
         (m.games || []).forEach(function (g) {
