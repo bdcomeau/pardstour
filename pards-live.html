@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
-<!-- pards-live-v1.49 -->
+<!-- pards-live-v1.50 -->
+<!-- live-v1.50 (FR-462, s340): a trip day's games under the board, as they stand, by the wizard's own code lifted from the client. Needs api 3.153.0; without it the page is v1.49. Also: Updated shows the viewer's own clock, not UTC. -->
 <!-- live-v1.49 (FR-452, s338): 🌍 the International on a match link — offer / called / final, rules, amount in play, and the hole-18 table (not called vs called) from the caller's side, read-only. The phone computes it (client v1058.0 ptIntlView); this page only paints. -->
 <!-- v1.48 (B-401, s331): THE COUNTBACK REACHES PARDS LIVE. Equal to par on a gross board is split by his countback (both finished,
      18 back to 1, the worse score on the hole takes the place — the client's ptCountback rule); a tie the board cannot split shares its
@@ -366,7 +367,7 @@ button.go { width:100%; margin-top:9px; padding:13px; font-size:14px; font-weigh
    ============================================================ */
 'use strict';
 var API = 'https://pards-tour-api.bdapple.workers.dev';
-var LIVE_VERSION = 'live-v1.49';
+var LIVE_VERSION = 'live-v1.50';
 /* ⭐ THE POLL CADENCE, ONE PRODUCER. Measured on live D1: one board poll
    reads 61 rows for a 30-team board. A hundred spectators at 30 s spend 73%
    of the enforced 5M free-tier day on this one read; at 90 s they spend 24%.
@@ -382,6 +383,1550 @@ var DRAFT_POLL_MS = 15000;
 var PARS = {"derrick-gwc":[4,3,4,4,3,5,4,3,4,4,4,4,4,3,4,4,4,5],"jasper-park-lodge":[4,5,4,3,5,4,3,4,3,5,4,3,5,4,3,4,4,4],"troon-north-monument":[4,3,5,4,4,4,3,4,5,4,5,4,3,5,4,3,4,4],"troon-north-pinnacle":[4,4,4,4,5,3,4,3,4,4,5,4,3,5,4,3,4,4],"kierland-ironwood-acacia":[4,4,3,4,3,4,5,4,5,5,4,4,3,5,3,4,3,5],"kierland-mesquite-ironwood":[4,4,3,4,3,4,5,4,5,4,4,4,3,5,4,5,3,4],"kierland-acacia-mesquite":[5,4,4,3,5,3,4,3,5,4,4,4,3,5,4,5,3,4],"blackhawk-gc":[4,4,3,5,4,3,5,3,4,4,5,3,4,4,5,3,4,4],"cougar-creek-gc":[4,4,3,5,3,4,4,4,5,4,5,4,4,3,4,5,3,4],"trestle-creek-gc":[4,4,3,4,5,4,3,5,4,4,4,3,4,5,4,3,5,4],"tower-ranch-gc":[4,5,4,5,3,4,3,4,4,4,4,3,4,3,5,4,5,4],"okanagan-bear":[4,4,4,3,4,3,5,4,5,4,3,4,5,3,4,4,4,5],"okanagan-quail":[4,5,4,3,4,5,3,4,4,4,3,5,4,4,3,4,5,3],"harvest-gc":[4,5,4,3,4,3,4,4,5,4,3,4,4,5,4,3,4,5],"rise-gc":[5,5,4,4,4,3,4,4,5,4,4,5,3,4,4,3,4,3],"predator-ridge-predator":[4,4,4,3,4,3,4,5,4,5,4,4,3,5,4,4,3,4],"predator-ridge-ridge":[4,4,4,4,3,4,5,3,5,4,5,3,5,4,3,4,4,4],"bear-mountain-mountain":[5,4,4,3,4,4,3,4,4,3,4,5,5,3,4,3,4,5],"bear-mountain-valley":[5,3,4,4,4,3,4,4,4,3,4,5,4,3,5,3,4,5],"edmonton-cc":[4,4,4,3,4,5,4,4,4,5,3,4,3,4,4,4,5,3],"glendale-gcc":[5,3,4,3,5,4,3,4,5,4,4,4,3,5,4,3,5,4],"royal-mayfair":[4,4,5,3,4,4,4,3,4,4,3,4,4,5,4,3,4,4],"edmonton-petroleum":[4,4,4,5,3,4,4,3,5,4,4,5,3,4,3,4,4,5],"windermere-gcc":[5,4,3,5,3,4,4,3,4,4,5,3,5,4,3,4,4,4],"mill-woods-gc":[4,5,4,3,4,4,3,5,4,4,5,4,3,4,5,4,3,4],"river-ridge-gc":[5,4,3,4,3,4,4,3,5,4,5,3,4,4,3,4,4,5],"picture-butte-heritage-harvest":[5,4,4,4,3,5,3,4,5,4,4,4,3,4,4,5,3,5],"picture-butte-homestead-harvest":[4,4,5,3,4,4,3,4,4,4,4,4,3,4,4,5,3,5],"picture-butte-heritage-homestead":[5,4,4,4,3,5,3,4,5,4,4,5,3,4,4,3,4,4],"palm-valley-challenge":[4,4,4,4,3,3,3,3,4,3,3,4,3,4,4,4,3,4],"palm-valley-championship":[4,4,5,4,3,4,3,5,4,4,4,3,4,5,5,4,3,4],"indian-ridge-arroyo":[4,4,3,4,4,5,3,4,5,3,4,5,4,4,5,4,3,4],"indian-ridge-grove":[4,4,5,4,3,4,5,3,4,5,3,4,4,4,5,4,3,4],"pgawest-tpc-stadium":[4,4,4,3,5,3,4,5,4,4,5,4,3,4,4,5,3,4],"pgawest-citrus":[4,5,3,4,4,4,3,5,4,4,4,4,3,5,4,3,5,4],"pgawest-mountain":[4,3,4,5,3,4,5,4,4,4,4,4,3,4,5,3,4,5],"pgawest-dunes":[4,5,4,4,4,3,5,3,5,4,4,4,3,4,5,3,4,4],"pgawest-nicklaus-tournament":[4,4,3,5,4,4,5,3,4,4,5,3,4,4,5,4,3,4],"pgawest-greg-norman":[4,5,4,3,4,4,3,5,4,4,4,5,3,4,4,5,3,4],"pgawest-nicklaus-private":[4,4,3,5,4,4,3,5,4,4,3,4,5,4,4,5,3,4],"pgawest-arnold-palmer":[4,5,3,4,3,5,4,4,4,4,5,3,4,5,3,4,3,5],"pgawest-weiskopf":[4,4,3,5,4,4,3,4,5,5,4,3,4,4,4,5,3,4],"banff-springs-rundle-sulphur":[4,3,5,3,4,4,5,3,5,3,4,4,3,4,4,4,4,5],"banff-springs-rundle-tunnel":[4,3,5,3,4,4,5,3,5,4,4,5,3,4,5,4,3,4],"banff-springs-sulphur-tunnel":[3,4,4,3,4,4,4,4,5,4,4,5,3,4,5,4,3,4],"banff-springs-tunnel":[4,4,5,3,4,5,4,3,4,4,4,5,3,4,5,4,3,4],"desert-willow-firecliff":[5,4,3,4,4,4,5,3,4,4,4,4,5,3,4,4,3,5],"desert-willow-mountain-view":[4,4,4,4,3,5,4,3,5,4,3,5,3,4,4,4,4,5],"shadow-ridge-gc":[4,5,4,3,4,4,3,4,4,4,4,3,4,5,4,5,3,4],"highlands-gc":[4,4,3,5,4,4,3,4,4,4,5,3,4,4,4,3,5,4],"glencoe-bridges-bridges":[5,4,3,5,4,3,5,4,3,5,4,3,5,4,3,5,4,3],"glencoe-bridges-slopes":[5,4,3,5,4,3,5,4,3,4,4,3,4,3,4,4,4,4],"glencoe-forest":[5,4,4,4,3,4,3,5,4,4,4,4,3,5,4,5,3,4],"stewart-creek":[4,5,3,4,4,5,4,3,3,4,5,3,4,4,4,4,3,5],"kananaskis-kidd":[4,5,4,3,4,5,4,3,4,4,4,3,4,5,4,3,4,5],"kananaskis-lorette":[4,4,4,3,5,3,4,4,5,4,5,4,4,5,3,4,3,4],"silvertip-gc":[4,5,3,4,4,3,4,5,4,5,4,4,4,5,3,4,3,4],"pinnacle-peak-cc":[5,4,3,5,4,4,4,4,3,4,3,4,4,5,3,4,4,5],"mesa-cc":[4,3,4,4,5,4,3,4,5,4,3,4,5,4,4,3,4,5],"las-sendas-gc":[4,5,4,4,3,5,3,4,4,5,3,4,4,3,5,3,4,5],"copper-point-the-point":[4,3,5,4,5,4,3,4,5,5,4,3,4,4,3,4,3,4],"copper-point-ridge":[4,4,3,4,3,3,3,4,4,3,3,4,3,4,3,3,4,3],"eagle-ranch-gc":[4,3,5,4,3,5,4,4,4,4,3,4,4,4,5,3,4,5],"greywolf-gc":[4,4,5,4,5,3,4,4,3,5,4,3,4,5,3,4,4,4],"springs-course":[4,4,5,3,4,3,4,4,5,5,4,4,5,3,4,4,3,4],"radium-course":[4,4,4,3,4,3,5,4,4,4,4,3,5,4,3,4,5,5],"fairmont-mountainside":[5,4,3,5,3,4,4,4,4,5,4,3,5,4,4,3,4,4],"fairmont-riverside":[4,4,3,5,3,5,4,3,4,4,4,4,3,5,3,4,4,5],"royal-colwood-gc":[4,4,4,3,5,4,3,4,4,4,3,4,4,5,3,4,4,4],"capilano-gcc":[4,4,5,3,5,4,4,4,3,4,3,4,4,3,4,3,4,5],"chateau-whistler-gc":[5,4,4,4,3,4,5,3,5,3,4,4,4,4,4,3,4,5],"nicklaus-north-gc":[4,3,5,4,4,3,4,5,4,3,5,3,5,4,4,4,3,4],"trickle-creek-gc":[4,4,3,5,4,4,4,3,5,4,3,4,5,3,4,4,5,4],"willow-park-gcc":[5,3,4,4,5,3,4,4,4,4,4,3,4,5,3,4,5,3],"boulders-north":[5,3,5,4,4,3,4,4,4,4,4,5,4,3,5,4,3,4],"boulders-south":[4,3,4,4,5,4,3,4,4,3,5,4,4,5,3,3,4,5],"boulders-fn-bs":[5,3,5,4,4,3,4,4,4,3,5,4,4,5,3,3,4,5],"mickelson-national-gc":[4,4,3,5,4,4,4,3,5,4,5,4,4,4,3,4,3,5],"canyon-meadows-gc":[5,4,4,5,3,4,4,4,3,4,5,3,4,3,5,3,4,5],"eagle-mountain-gc":[5,4,3,5,3,4,4,3,4,5,4,5,3,4,3,4,4,4],"phoenician-gc":[4,4,3,4,3,4,4,5,4,4,3,4,4,4,5,4,3,5],"longbow-gc":[5,4,3,4,4,4,3,4,4,4,3,4,4,4,5,3,4,5],"lookout-mountain-gc":[4,5,3,4,5,3,5,4,3,4,3,4,4,4,5,3,4,5],"lakes-palm-mountain":[5,4,3,4,4,5,3,4,4,4,5,4,3,4,5,3,4,4],"lakes-mountain-lake":[4,5,4,3,4,5,3,4,4,5,4,4,3,4,4,5,4,3],"lakes-lake-palm":[5,4,4,3,4,4,5,4,3,5,4,3,4,4,5,3,4,4],"desert-springs-palm":[5,4,3,4,4,4,5,3,4,5,4,3,5,4,4,4,3,4],"desert-springs-valley":[4,4,5,4,4,3,4,3,5,5,4,3,4,4,3,4,5,4],"gallaghers-canyon":[4,4,3,4,4,5,4,3,5,5,4,5,3,4,4,3,4,4],"gallaghers-pinnacle":[4,3,3,4,3,4,3,4,4,4,3,3,4,3,4,3,4,4],"cabot-links":[5,3,4,4,3,4,3,5,4,4,5,4,4,3,4,4,3,4],"cabot-cliffs":[5,4,4,3,4,3,5,5,3,5,4,3,4,3,5,3,4,5],"highlands-links":[4,4,3,4,3,5,5,4,4,3,5,3,4,4,5,5,3,4],"crowbush-cove":[4,4,5,4,5,3,4,3,4,4,5,3,4,5,4,4,3,4],"royal-montreal-blue":[4,4,4,4,3,5,3,4,4,4,4,5,3,4,4,4,3,4],"royal-montreal-dixie":[4,4,4,3,5,4,3,4,5,4,4,4,3,5,4,3,4,5],"royal-montreal-red":[4,5,3,4,4,4,3,4,4,3,5,4,4,5,4,3,4,4],"makena-gc":[5,4,4,3,5,4,3,4,4,5,4,3,4,5,3,4,4,4],"wailea-blue":[4,4,4,3,5,4,3,4,5,3,5,4,3,4,3,4,5,4],"wailea-emerald":[4,5,3,4,4,4,4,3,5,4,5,4,3,4,4,3,4,5],"wailea-gold":[4,5,3,4,4,4,5,3,4,4,3,4,5,4,5,3,4,4],"bandon-bandon-dunes":[4,3,5,4,4,3,4,4,5,4,4,3,5,4,3,4,4,5],"bandon-pacific-dunes":[4,4,5,4,3,4,4,4,4,3,3,5,4,3,5,4,3,5],"bandon-old-macdonald":[4,3,4,4,3,5,4,3,4,4,4,3,4,4,5,4,5,4],"bandon-trails":[4,3,5,4,3,4,4,4,5,4,4,3,4,4,4,5,3,4],"bandon-sheep-ranch":[5,4,3,4,3,4,3,4,4,4,5,4,5,4,4,3,4,5],"pinehurst-no1":[4,4,4,5,3,4,3,4,3,4,4,3,4,4,4,4,4,5],"pinehurst-no2":[4,4,4,4,5,3,4,4,3,5,4,4,4,4,3,4,3,4],"pinehurst-no3":[4,3,4,3,4,3,4,3,4,4,5,3,5,3,4,4,4,4],"pinehurst-no4":[4,5,4,3,4,3,4,4,5,4,3,4,5,3,4,4,5,4],"pinehurst-no5":[4,5,4,4,3,4,4,4,4,4,4,3,5,3,4,5,4,4],"pinehurst-no6":[4,5,3,4,4,5,3,4,4,4,4,4,3,4,5,3,4,4],"pinehurst-no7":[5,4,4,4,3,4,4,5,3,4,4,5,3,4,4,3,4,5],"pinehurst-no8":[4,5,4,4,3,5,4,3,4,4,5,4,3,4,3,4,5,4],"pinehurst-no9":[4,3,4,5,4,4,4,5,3,5,4,3,4,4,5,4,3,4],"pinehurst-no10":[4,3,5,4,4,4,3,4,4,5,3,5,4,3,4,4,3,4],"reynolds-great-waters":[4,5,4,3,4,5,4,3,4,4,4,5,4,3,4,4,3,5],"reynolds-national-cove-ridge":[4,4,3,5,4,5,3,4,4,4,4,3,4,3,5,4,5,4],"reynolds-preserve":[4,4,3,4,5,4,5,3,5,4,3,4,4,4,3,5,3,5],"reynolds-national-bluff-cove":[4,4,5,3,4,5,3,4,4,4,4,3,5,4,5,3,4,4],"reynolds-national-ridge-bluff":[4,4,3,4,3,5,4,5,4,4,4,5,3,4,5,3,4,4],"reynolds-richland":[4,4,5,3,4,4,3,5,4,4,4,5,4,3,5,3,4,4],"reynolds-creek-club":[5,4,4,3,4,4,3,5,4,4,3,5,3,5,4,4,3,5],"reynolds-landing":[4,5,3,4,4,5,3,4,4,4,3,4,4,5,4,5,3,4],"reynolds-oconee-club":[5,4,4,4,3,4,5,3,4,5,4,4,3,4,3,4,5,4],"redtail-landing":[4,5,4,3,5,4,4,3,4,4,5,3,4,5,4,4,3,4],"jagare-ridge-gc":[5,4,4,3,5,4,3,4,4,4,4,4,3,4,3,4,5,4],"northern-bear-gc":[4,5,4,3,4,5,4,3,4,5,4,4,3,4,5,4,3,4],"windermere-valley":[4,3,4,4,3,3,4,3,4,4,4,4,4,4,3,3,3,5]};
 
 var S = { ev:null, rounds:[], roundId:null, open:{}, timer:null, tick:null, cfg:null, trip:null, code:null, sheet:null, field:null, view:'round', overall:null, lb:{}, sk:null };   /* FR-188 (v1.23, s288) — sk = his Gross/Net/Par Points pick, null = the round's own format */   /* v1.14 (s274) — lb[round_id] = that round's leaderboard, for all-rounds cards */   /* v1.10 (s273) — code + tee sheet + field names, for the DNF rows. v1.13 (s274) — view + the overall payload (FR-158). */
+
+/* ══ FR-462 — THE WIZARD'S OWN ENGINE, LIFTED FROM THE CLIENT (v1072.0) BY _15\gen-live-engine-s340.cjs. ⛔ DO NOT EDIT HERE: change the
+   client, run the script again. 139 pieces, comments stripped, nothing rewritten. Its names live inside this function. */
+var PTW = (function () {
+var window = {}, G = {}, PARDS_COURSES = [];
+var ptGetCourse = window.ptGetCourse = function (id) { return PARDS_COURSES.filter(function (c) { return String(c.id) === String(id); })[0] || null; };
+var ptFr17GamesHtml = window.ptFr17GamesHtml = function () { return ''; };
+function actualHoleIdx(playIdx){
+  return ((G.startHole - 1 + playIdx) % 18 + 18) % 18;
+}
+window.actualHoleIdx = actualHoleIdx;
+function ptSiOk(a) {
+  if (!Array.isArray(a) || a.length !== 18) return false;
+  var seen = 0; for (var i = 0; i < 18; i++) { var v = Number(a[i]); if (!(v >= 1 && v <= 18) || v !== Math.floor(v)) return false; seen |= 1 << v; }
+  return seen === 524286;
+}
+window.ptSiOk = ptSiOk;
+function ptSi18(a, alt) {
+  if (ptSiOk(a)) return a;
+  if (ptSiOk(alt)) return alt;
+  if (!Array.isArray(a) || a.length !== 18) return null;
+  var out = a.map(function (v, i) { return 2 * Number(v) - (i < 9 ? 1 : 0); });
+  return ptSiOk(out) ? out : null;
+}
+window.ptSi18 = ptSi18;
+function matchPlayHdcps(playerIdxs){
+  const idxs = playerIdxs.map(i=>G.players[i].idx);
+  const minIdx = Math.min(...idxs);
+  return playerIdxs.map(i=>Math.round(G.players[i].idx - minIdx));
+}
+window.matchPlayHdcps = matchPlayHdcps;
+function matchNetS(pi, h, playHdcp){
+  const g=G.scores[pi][h];
+  if(g===null) return null;
+  const si=G.si[h];
+  let stk=0;
+  if(playHdcp>=si+18) stk=2;
+  else if(playHdcp>=si) stk=1;
+  return g-stk;
+}
+window.matchNetS = matchNetS;
+function matchSideNet(idxs, playHdcps, h, ball){
+  const nets=idxs.map((pi,ii)=>matchNetS(pi,h,playHdcps[ii])).filter(n=>n!==null);
+  if(!nets.length) return null;
+  return ball==='low'?Math.min(...nets):Math.max(...nets);
+}
+window.matchSideNet = matchSideNet;
+function holeResult(matchup,playIdx){
+  if(matchup&&matchup._holes218){var _r218=matchup._holes218[playIdx];return _r218==null?null:_r218;}
+  const h = actualHoleIdx(playIdx);
+  const allPlayers=[...matchup.sideA,...matchup.sideB];
+  if(allPlayers.some(i=>G.scores[i][h]===null))return null;
+  const phA = matchPlayHdcps(matchup.sideA);
+  const phB = matchPlayHdcps(matchup.sideB);
+  const allIdxs = [...matchup.sideA,...matchup.sideB];
+  const allPh   = matchPlayHdcps(allIdxs);
+  const phAFull = allPh.slice(0, matchup.sideA.length);
+  const phBFull = allPh.slice(matchup.sideA.length);
+  if(matchup.type==='2v2-combined'){
+    const aHi=matchSideNet(matchup.sideA,phAFull,h,'high');
+    const bHi=matchSideNet(matchup.sideB,phBFull,h,'high');
+    const aLo=matchSideNet(matchup.sideA,phAFull,h,'low');
+    const bLo=matchSideNet(matchup.sideB,phBFull,h,'low');
+    if((matchup.scoring||'hilow')==='1pt') return (aLo<bLo?1:bLo<aLo?-1:0);
+    return (aHi<bHi?1:bHi<aHi?-1:0)+(aLo<bLo?1:bLo<aLo?-1:0);
+  }
+  const ph1v1 = matchPlayHdcps([...matchup.sideA,...matchup.sideB]);
+  const a=matchNetS(matchup.sideA[0],h,ph1v1[0]);
+  const b=matchNetS(matchup.sideB[0],h,ph1v1[1]);
+  if(a===null||b===null) return null;
+  return a<b?1:b<a?-1:0;
+}
+window.holeResult = holeResult;
+function computeMatchGames(matchup){
+  const base     = matchup.bet || G.bet || 2;
+  const pressVal = base * 2;
+  const games    = [];
+  function scoreRange(startH, endH){
+    let score=0, pressH=null;
+    for(let h=startH; h<=endH; h++){
+      const r = holeResult(matchup, h);
+      if(r === null) break;
+      score += r;
+      if(pressH === null && Math.abs(score) >= 2 && h < endH) pressH = h;
+    }
+    let holesPlayed=0;
+    for(let h=startH;h<=endH;h++){ if(holeResult(matchup,h)===null) break; holesPlayed++; }
+    const holesLeft = (endH - startH + 1) - holesPlayed;
+    const settled   = holesLeft === 0 || Math.abs(score) > holesLeft;
+    const winner    = settled ? (score>0?'A':score<0?'B':'tie') : null;
+    return {score, pressH, holesPlayed, holesLeft, settled, winner};
+  }
+  function addGame(startH, endH, value, label, isPress, frontLeg){
+    const scoreStart = isPress ? startH+1 : startH;
+    const g = scoreRange(scoreStart, endH);
+    if(frontLeg){
+      const leg9  = scoreRange(scoreStart, 8);
+      const leg18 = scoreRange(scoreStart, endH);
+      const pay9  = leg9.settled  ? (leg9.score>0?base:leg9.score<0?-base:0) : 0;
+      const pay18 = leg18.settled ? (leg18.score>0?base:leg18.score<0?-base:0) : 0;
+      const combined = pay9 + pay18;
+      const fullRun = leg18;
+      const combinedWinner = combined>0?'A':combined<0?'B': ((leg9.settled&&leg18.settled)?'tie':null);
+      games.push({label, startH, endH:17, value:pressVal, isPress:true,
+                  score:fullRun.score, holesPlayed:fullRun.holesPlayed,
+                  settled:(leg9.settled&&leg18.settled), winner:combinedWinner,
+                  isFrontPress:true, leg9, leg18, combinedPay:combined});
+      return fullRun.pressH;
+    }
+    games.push({label, startH, endH, value, isPress,
+                score:g.score, holesPlayed:g.holesPlayed,
+                settled:g.settled, winner:g.winner, isFrontPress:false});
+    return g.pressH;
+  }
+  addGame(0,  8, base, 'Front 9',  false, false);
+  addGame(9, 17, base, 'Back 9',   false, false);
+  addGame(0, 17, base, 'Full 18',  false, false);
+  const fullGame    = scoreRange(0, 17);
+  let chainPressH   = fullGame.pressH;
+  let pNum          = 1;
+  if(matchup.press === 'manual'){
+    const called = (Array.isArray(matchup.presses) ? matchup.presses : []).map(Number)
+      .filter(function(h){ return h >= 0 && h <= 16; }).sort(function(a, b){ return a - b; });
+    called.forEach(function(ps){
+      addGame(ps, 17, pressVal, `Press ${pNum} H${ps+2}–18`, true, (ps+1) <= 8);
+      pNum++;
+    });
+    return games;
+  }
+  while(chainPressH !== null){
+    const ps = chainPressH;
+    if(ps+1 > 17) break;
+    const frontPress = (ps+1) <= 8;
+    chainPressH = addGame(ps, 17, pressVal, `Press ${pNum} H${ps+2}–18`, true, frontPress);
+    pNum++;
+  }
+  return games;
+}
+window.computeMatchGames = computeMatchGames;
+const STABLEFORD_DEFAULTS = {fourUnder:6, albatross:5, eagle:4, birdie:3, par:2, bogey:1, double:0};
+window.STABLEFORD_DEFAULTS = STABLEFORD_DEFAULTS;
+function stablefordPointsForNet(netVsPar, pts){
+  if(netVsPar <= -4) return pts.fourUnder != null ? pts.fourUnder : (pts.ace != null ? pts.ace : 6);
+  if(netVsPar === -3) return pts.albatross;
+  if(netVsPar === -2) return pts.eagle;
+  if(netVsPar === -1) return pts.birdie;
+  if(netVsPar ===  0) return pts.par;
+  if(netVsPar ===  1) return pts.bogey;
+  return pts.double;
+}
+window.stablefordPointsForNet = stablefordPointsForNet;
+function _ptEsc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+window._ptEsc = _ptEsc;
+var PT_FR453_IND = [
+  { k: 'stableford', f: 'individual_stableford', l: 'Stableford' },
+  { k: 'gross',      f: 'individual_low_gross',  l: 'Low gross' },
+  { k: 'net',        f: 'individual_low_net',    l: 'Low net' },
+  { k: 'skins',      f: null,                    l: 'Skins' }
+];
+window.PT_FR453_IND = PT_FR453_IND;
+var ptFr453Label = window.ptFr453Label = function (g) {
+  if (g.game === 'skins') return 'Skins \u00b7 ' + (g.basis === 'gross' ? 'gross' : g.basis === 'half' ? '\u00bd shot' : 'net');
+  var i; for (i = 0; i < PT_FR453_IND.length; i++) if (PT_FR453_IND[i].k === g.game) return PT_FR453_IND[i].l;
+  if (g.game === 'team_1net1gross') return '1 Best Net + 1 Best Gross';
+  return ptXofNLabel(g.game);
+};
+var ptFr453Locked = window.ptFr453Locked = function (cfg, roundId) {
+  var w = cfg && cfg.wizard && typeof cfg.wizard === 'object' ? cfg.wizard[String(roundId)] : null;
+  return (w && w.locked && w.result && Array.isArray(w.result.games)) ? w.result : null;
+};
+var _ptFr453Signed = window._ptFr453Signed = function (c) {
+  c = Math.round(Number(c) || 0);
+  return (c > 0 ? '+' : c < 0 ? '\u2212' : '') + ptMoneyFmt(Math.abs(c));
+};
+var ptFr453Ch = window.ptFr453Ch = function (x, p, pct) {
+  var s = x.srv ? x.srv[String(p.roster_id)] : null;
+  return ptXofNCourseHdcp(x.round.course_id, (s && s.tee) ? s.tee : x.round.tee, p.handicap != null ? Number(p.handicap) : 0, pct, s);
+};
+var ptFr453Srv = window.ptFr453Srv = function (x, pct) {
+  var out = {};
+  x.players.forEach(function (p) {
+    var s = x.srv ? x.srv[String(p.roster_id)] : null;
+    out[String(p.roster_id)] = { ch: window.ptFr453Ch(x, p, pct), tee: (s && s.tee) ? s.tee : x.round.tee };
+  });
+  return out;
+};
+var ptFr453Thru = window.ptFr453Thru = function (x, rid) {
+  var h = x.byP[String(rid)] || {}, n = 0, k; for (k in h) if (h[k] > 0) n++; return n;
+};
+var ptFr453In = window.ptFr453In = function (x, g, rid) {
+  var k = String(rid), m = (g && g.who) || {};
+  if (x.pre) return m[k] !== 0 && !(x.out && x.out[k]);
+  if (m[k] === 1) return true;
+  if (m[k] === 0 || (x.out && x.out[k])) return false;
+  if (x.asis) return window.ptFr453Thru(x, rid) > 0;
+  return window.ptFr453Thru(x, rid) >= 18;
+};
+var _ptFr453Asis = window._ptFr453Asis = function (S) {
+  var n = 0, open = 0; S.x.players.forEach(function (p) { if (window.ptFr453Thru(S.x, p.roster_id) >= 18) n++; else open++; });
+  S.x.out = S.w.out || null;
+  S.fin = n; S.x.asis = !S.x.pre && !S.w.locked && open > 0 && (n < 2 || S.asis === true);
+  return S.x.asis;
+};
+var ptFr453Tp = window.ptFr453Tp = function (x, p, srv, basis) {
+  var s = srv[String(p.roster_id)], pars = ptGetHolePars(x.round.course_id, s.tee), t = 0, h;
+  var v = ptXofNHoleVals(x.byP[String(p.roster_id)] || {}, x.round.course_id, x.round.tee, p.handicap, 100, s);
+  for (h in v) t += v[h][basis] - (pars ? pars[h - 1] : 4);
+  return t;
+};
+var ptFr453TeamPar = window.ptFr453TeamPar = function (x, game, rnd, groups, cfg) {
+  var byP = {}, srv = {}, out = {}, pars = null;
+  x.players.forEach(function (p) {
+    var k = String(p.roster_id), tee = x.srvFull[k].tee, ps = ptGetHolePars(x.round.course_id, tee) || [], h, o = {};
+    pars = pars || ps; for (h in (x.byP[k] || {})) o[h] = ps[h - 1] || 4; byP[k] = o; srv[k] = { ch: 0, tee: tee };
+  });
+  window.ptFr20XofNRows(game, rnd, groups, byP, cfg, srv).forEach(function (r) { out[String(r.group_id)] = r.per_hole; });
+  var col = /^team_col(\d+)_/.exec(game);
+  return function (r) { var t = 0, h, o = out[String(r.group_id)] || {}; for (h in r.per_hole) t += col ? Number(col[1]) * ((pars && pars[h - 1]) || 4) : (o[h] || 0); return r.total - t; };
+};
+var ptFr453Rank = window.ptFr453Rank = function (rows) {
+  if (rows.length && rows[0].key != null) rows = rows.slice().sort(function (a, b) { return a.key - b.key; });
+  var same = function (a, b) { return a.key != null ? a.key === b.key : (a.total === b.total && a.holes === b.holes); };
+  var out = [], i = 0, cmp = function (a, b) { return ptCountback(a.cb, b.cb, a.holes >= 18, b.holes >= 18); };
+  while (i < rows.length) {
+    var j = i; while (j < rows.length && same(rows[i], rows[j])) j++;
+    var run = rows.slice(i, j);
+    if (run.length > 1) run.sort(cmp);
+    run.forEach(function (r, q) {
+      r.rank = (q > 0 && cmp(run[q - 1], r) === 0) ? run[q - 1].rank : i + q + 1;
+      r.by_cb = false;
+    });
+    run.forEach(function (r) { r.by_cb = run.some(function (o) { return o !== r && o.rank !== r.rank; }); out.push(r); });
+    i = j;
+  }
+  return out;
+};
+var ptFr453Compute = window.ptFr453Compute = function (x, w) {
+  var rid = String(x.round.id), games = [], won = {}, ante = {}, nameOf = {}, errs = [];
+  x.players.forEach(function (p) { nameOf[String(p.roster_id)] = p.name; });
+  var clampAllow = function (g) { var a = Number(g.allow); return (a >= 5 && a <= 150) ? a : 100; };
+  var placesOf = function (g) { return (g.places && g.places.length) ? g.places : [100]; };
+  var settle = function (G, inMen, men) {
+    G.men = inMen.map(function (p) { return String(p.roster_id); }); G.field = inMen.length; G.pot_cents = G.ante_cents * inMen.length;
+    if (!(G.pot_cents > 0)) return;
+    var tot = 0; men.forEach(function (m) { tot += m.cents; });
+    if (!(tot > 0)) { G.returned = true; return; }
+    var wh = ptMoneyWholeArr(men.map(function (m) { return m.cents; }));
+    men.forEach(function (m, i) { m.cents = wh[i]; won[m.roster_id] = (won[m.roster_id] || 0) + wh[i]; });
+    inMen.forEach(function (p) { var k = String(p.roster_id); ante[k] = (ante[k] || 0) + G.ante_cents; });
+  };
+  (w.indivOn ? (w.indiv || []) : []).forEach(function (g) {
+    var def = PT_FR453_IND.filter(function (d) { return d.k === g.game; })[0]; if (!def) return;
+    var allow = clampAllow(g), men = x.players.filter(function (p) { return window.ptFr453In(x, g, p.roster_id); });
+    var G = { kind: g.game === 'skins' ? 'skins' : 'indiv', game: g.game, basis: g.basis || null, label: window.ptFr453Label(g),
+              allow: allow, ante_cents: Math.max(0, Math.round(Number(g.ante_cents) || 0)), places: placesOf(g), rows: [] };
+    if (men.length < 2) { errs.push(G.label + ' needs at least two players'); return; }
+    var byP = {}; men.forEach(function (p) { byP[String(p.roster_id)] = x.byP[String(p.roster_id)] || {}; });
+    var srv = window.ptFr453Srv(x, allow), pay = [];
+    if (G.kind === 'skins') {
+      G.places = null;
+      if (x.asis) {
+        var all = []; for (var hh = 1; hh <= 18; hh++) if (men.every(function (p) { return x.byP[String(p.roster_id)][hh] > 0; })) all.push(hh);
+        men.forEach(function (p) { var o = {}; all.forEach(function (q) { o[q] = x.byP[String(p.roster_id)][q]; }); byP[String(p.roster_id)] = o; });
+        G.sk_holes = all.length;
+      }
+      var sk = ptSkinsCompute(men, byP, x.round.course_id, x.round.tee, PT_SKINS_BASIS[g.basis] != null ? g.basis : 'net', srv);
+      G.total_skins = sk.total_skins;
+      var po = ptSkinsPayouts(G.ante_cents * men.length, sk.players).payouts, cOf = {};
+      po.forEach(function (o) { cOf[String(o.roster_id)] = o.cents; });
+      G.rows = sk.players.filter(function (p) { return p.skins > 0; })
+        .sort(function (a, b) { return b.skins - a.skins || (a.name < b.name ? -1 : 1); })
+        .map(function (p) { return { roster_id: String(p.roster_id), name: p.name, total: p.skins, skin_holes: p.holes.slice(), cents: cOf[String(p.roster_id)] || 0 }; });
+      settle(G, men, G.rows);
+    } else {
+      var rows = window._ptFr458With(G.points = window._ptFr458Own(g), function () { return window.ptFr20IndivRows(def.f, x.round, men, byP, srv, x.evCfg); }).map(function (r) {
+        return { roster_id: String(r.roster_id), name: r.name, total: r.total, holes: r.holes, cb: byP[String(r.roster_id)], cents: 0 };
+      });
+      if (x.asis) rows.forEach(function (r) {
+        if (g.game === 'stableford') { r.key = -r.total; return; }
+        r.key = r.tp = window.ptFr453Tp(x, men.filter(function (p) { return String(p.roster_id) === r.roster_id; })[0], srv, g.game);
+      });
+      G.rows = window.ptFr453Rank(rows);
+      pay = window.ptPotPayRanks(G.rows.map(function (r) { return r.rank; }), G.ante_cents * men.length, G.places);
+      G.rows.forEach(function (r, i) { r.cents = pay[i] || 0; delete r.cb; });
+      settle(G, men, G.rows);
+    }
+    if (g.late) G.late = true;
+    games.push(G);
+  });
+  var sets = w.sets || [{ size: (w.teams || {}).size, list: (w.teams || {}).list, odd: (w.teams || {}).odd, games: w.teamGames }];
+  (w.teamOn ? sets : []).forEach(function (T) {
+  var list = (T.list || []).filter(function (t) { return t.players && t.players.length; });
+  (T.games || []).forEach(function (g) {
+    var tp = ptTeamParse(g.game); if (!tp) return;
+    var G = { kind: 'team', size: T.size || null, game: g.game, label: window.ptFr453Label(g), allow: clampAllow(g), basis: tp.basis,
+              ante_cents: Math.max(0, Math.round(Number(g.ante_cents) || 0)), places: placesOf(g), rows: [] };
+    var pById = {}; x.players.forEach(function (p) { pById[String(p.roster_id)] = p; });
+    var inOn = {}, men = [];
+    var groups = list.map(function (t) {
+      return { id: t.id, name: t.name, players: t.players.filter(function (r) { return pById[String(r)] && window.ptFr453In(x, g, r); }).map(function (r) {
+        var p = pById[String(r)]; if (!inOn[String(r)]) { inOn[String(r)] = 1; men.push(p); }
+        return { roster_id: p.roster_id, name: p.name, handicap: p.handicap };
+      }) };
+    }).filter(function (t) { return t.players.length; });
+    if (groups.length < 2) { errs.push(G.label + (list.length ? ' needs at least two teams' : ': the teams are not picked yet')); return; }
+    var moves = (T.odd || []).filter(function (m) { return inOn[String(m.roster_id)]; });
+    var cfg = Object.assign({}, x.evCfg || {}, { rteams: null, equalize: {}, xofn_allow: {} });
+    if (moves.length) cfg.equalize[rid] = { moves: moves };
+    cfg.xofn_allow[rid] = G.allow;
+    var rnd = Object.assign({}, x.round, { format: g.game });
+    var tpOf = x.asis && tp.basis !== 'stableford' ? window.ptFr453TeamPar(x, g.game, rnd, groups, cfg) : null;
+    var rows = ptXofNSortRows(window._ptFr458With(G.points = window._ptFr458Own(g), function () { return window.ptFr20XofNRows(g.game, rnd, groups, x.byP, cfg, x.srv); }), tp.basis, false).map(function (r) {
+      var cb = {}, h; for (h in (r.per_hole || {})) cb[h] = tp.basis === 'stableford' ? -r.per_hole[h] : r.per_hole[h];
+      var o = { team_id: r.group_id, name: r.name, total: r.total, holes: r.holesCounted, cb: cb, used: r.used, per_hole: r.per_hole };
+      if (x.asis) { if (tpOf) o.key = o.tp = tpOf(r); else o.key = -r.total; }
+      return o;
+    });
+    if (rows.length < 2) { errs.push(G.label + ': not enough scores for two teams'); return; }
+    G.rows = window.ptFr453Rank(rows);
+    var pay = window.ptPotPayRanks(G.rows.map(function (r) { return r.rank; }), G.ante_cents * men.length, G.places), flat = [];
+    G.rows.forEach(function (r, i) {
+      delete r.cb;
+      var gr = groups.filter(function (t) { return String(t.id) === String(r.team_id); })[0];
+      var mem = gr.players.map(function (p) { return { roster_id: String(p.roster_id), name: p.name, cents: 0 }; });
+      moves.forEach(function (m) { if (String(m.to_group) === String(gr.id) && !mem.some(function (q) { return q.roster_id === String(m.roster_id); })) mem.push({ roster_id: String(m.roster_id), name: m.name, cents: 0, dbl: 1 }); });
+      var wt = {}; mem.forEach(function (_m, q) { wt[String(q)] = 1; });
+      var sh = pay[i] > 0 ? ptPotApportion(pay[i], wt) : {};
+      mem.forEach(function (m, q) { m.cents = sh[String(q)] || 0; flat.push(m); });
+      r.players = mem;
+    });
+    settle(G, men, flat);
+    G.rows.forEach(function (r) { r.cents = r.players.reduce(function (a, m) { return a + m.cents; }, 0); });
+    if (g.late) G.late = true;
+    games.push(G);
+  });
+  });
+  var mat = {}, matches = [];
+  (w.matches || []).forEach(function (m) {
+    var R = window.ptFr453Match(x, m);
+    if (!R) { if (m.a.length || m.b.length) errs.push('One match is missing a player'); return; }
+    if (m.late) R.late = true;
+    matches.push(R); if (!R.counted) return;
+    R.a.forEach(function (p) { mat[p.roster_id] = (mat[p.roster_id] || 0) + R.dollars_a * 100; });
+    R.b.forEach(function (p) { mat[p.roster_id] = (mat[p.roster_id] || 0) - R.dollars_a * 100; });
+  });
+  var day = Object.keys(nameOf).filter(function (k) { return won[k] || ante[k] || mat[k] != null; }).map(function (k) {
+    return { roster_id: k, name: nameOf[k], won: won[k] || 0, ante: ante[k] || 0, match: mat[k] || 0, in_match: mat[k] != null, net: (won[k] || 0) - (ante[k] || 0) + (mat[k] || 0) };
+  }).sort(function (a, b) { return b.net - a.net || a.name.localeCompare(b.name); });
+  return { asis: !!x.asis, games: games, matches: matches, day: day, pays: window.ptFr453Pays(day), errs: errs };
+};
+var ptFr453Pays = window.ptFr453Pays = function (day) {
+  var up = [], dn = [], out = [], n = 0;
+  (day || []).forEach(function (d) { if (d.net > 0) up.push({ n: d.name, c: d.net }); else if (d.net < 0) dn.push({ n: d.name, c: -d.net }); });
+  var by = function (a, b) { return b.c - a.c || a.n.localeCompare(b.n); };
+  while (up.length && dn.length && n++ < 500) {
+    up.sort(by); dn.sort(by);
+    var c = Math.min(up[0].c, dn[0].c);
+    out.push({ from: dn[0].n, to: up[0].n, cents: c });
+    up[0].c -= c; dn[0].c -= c;
+    if (!up[0].c) up.shift(); if (!dn[0].c) dn.shift();
+  }
+  return out;
+};
+var ptFr453Html = window.ptFr453Html = function (res) {
+  var card = 'background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:11px 12px;margin-bottom:10px';
+  var line = 'display:flex;align-items:baseline;gap:8px;padding:4px 0;font-size:13.5px;color:#eef3ee';
+  var money = function (c, signed) { return c ? '<span style="font-weight:800;color:' + (c > 0 ? '#7fd6a0' : '#f09a8c') + ';white-space:nowrap">' + (signed ? window._ptFr453Signed(c) : ptMoneyFmt(c)) + '</span>' : ''; };
+  var h = '';
+  (res.games || []).forEach(function (G) {
+    var sub = [G.size && !/eams of/.test(G.label) ? 'Teams of ' + G.size : '', G.allow !== 100 && G.basis !== 'gross' && G.game !== 'gross' ? G.allow + '% handicap' : '',
+               G.places && G.pot_cents && G.places.length > 1 ? 'pays ' + G.places.join('/') : '', window._ptFr458Say(G.points), G.late ? 'added after the first tee shot' : ''].filter(Boolean).join(' \u00b7 ');
+    h += '<div style="' + card + '"><div style="display:flex;gap:8px;align-items:baseline;margin-bottom:3px"><span style="flex:1;font-size:13.5px;font-weight:800;color:#f5d97a">' + _ptEsc(G.label) + '</span>'
+      + (G.pot_cents ? '<span style="font-size:12px;font-weight:700;color:#f5d97a;white-space:nowrap">' + ptMoneyFmt(G.pot_cents) + ' pot</span>' : '') + '</div>'
+      + (sub ? '<div style="font-size:11.5px;color:rgba(255,255,255,.55);margin-bottom:3px">' + _ptEsc(sub) + '</div>' : '');
+    if (G.kind === 'skins' && !G.rows.length) h += '<div style="' + line + '">' + (G.sk_holes === 0 ? 'Nobody can win one until everyone has played the same hole.' : res.asis ? 'No skins yet.' : 'No skins. Every hole was tied.') + '</div>';
+    if (G.sk_holes != null) h += '<div style="font-size:12px;color:rgba(255,255,255,.6);padding-bottom:2px">Counting the ' + G.sk_holes + ' holes everyone has played.</div>';
+    G.rows.forEach(function (r) {
+      if (G.kind === 'skins') {
+        h += '<div style="' + line + '"><span style="flex:1;min-width:0">' + _ptEsc(r.name) + ' <span style="font-size:11.5px;color:rgba(255,255,255,.55)">hole' + (r.skin_holes.length === 1 ? '' : 's') + ' ' + r.skin_holes.join(', ') + '</span></span>'
+          + '<span style="white-space:nowrap">' + r.total + ' skin' + (r.total === 1 ? '' : 's') + '</span>' + money(r.cents) + '</div>';
+        return;
+      }
+      var tied = G.rows.filter(function (q) { return q.rank === r.rank; }).length > 1;
+      h += '<div style="' + line + '"><span style="width:26px;color:rgba(255,255,255,.55)">' + (tied ? 'T' : '') + r.rank + '</span><span style="flex:1;min-width:0;font-weight:' + (r.rank === 1 ? 800 : 500) + '">' + _ptEsc(r.name)
+        + (r.players ? '<span style="display:block;font-size:11.5px;font-weight:500;color:rgba(255,255,255,.55)">' + r.players.map(function (m) { return _ptEsc(m.name) + (m.dbl ? ' (doubled in)' : ''); }).join(', ') + '</span>' : '')
+        + '</span><span style="font-weight:800;white-space:nowrap">' + (r.tp != null ? (r.tp === 0 ? 'E' : (r.tp > 0 ? '+' : '\u2212') + Math.abs(r.tp)) : r.total) + (r.by_cb ? '<span title="countback" style="font-size:10.5px;font-weight:600;color:rgba(255,255,255,.55)"> cb</span>' : '') + (r.holes < 18 ? '<span style="font-size:10.5px;font-weight:600;color:rgba(255,255,255,.55)"> thru ' + r.holes + '</span>' : '') + '</span>'
+        + (r.cents ? '<span style="min-width:48px;text-align:right">' + money(r.cents) + '</span>' : (G.pot_cents && !G.returned ? '<span style="min-width:48px"></span>' : '')) + '</div>';
+    });
+    if (G.returned) h += '<div style="font-size:12px;color:rgba(255,255,255,.6);padding-top:3px">Nobody won it, so the antes go back.</div>';
+    h += '</div>';
+  });
+  (res.matches || []).forEach(function (R) { h += '<div style="' + card + '"><div style="font-size:13.5px;font-weight:800;color:#f5d97a;margin-bottom:2px">' + _ptEsc(R.a_lbl) + ' v ' + _ptEsc(R.b_lbl) + '</div>' + (R.late ? '<div style="font-size:11.5px;color:rgba(255,255,255,.55)">Added after the first tee shot</div>' : '') + window.ptFr453MatchHtml(R) + '</div>'; });
+  if ((res.day || []).length) {
+    h += '<div style="' + card + '"><div style="font-size:13.5px;font-weight:800;color:#f5d97a;margin-bottom:3px">' + (res.asis && !res.at ? 'If it ended now' : 'The day, per player') + '</div>'
+      + res.day.map(function (d) { return '<div style="' + line + '"><span style="flex:1;min-width:0">' + _ptEsc(d.name) + '<span style="display:block;font-size:11.5px;color:rgba(255,255,255,.55)">' + [d.ante || d.won ? 'won ' + ptMoneyFmt(d.won) + ', put in ' + ptMoneyFmt(d.ante) : '', d.in_match ? 'matches ' + (d.match ? window._ptFr453Signed(d.match) : 'even') : ''].filter(Boolean).join(' \u00b7 ') + '</span></span><span style="min-width:52px;text-align:right">' + (d.net ? money(d.net, true) : 'even') + '</span></div>'; }).join('') + '</div>';
+    if ((res.pays || []).length) h += '<div style="' + card + '"><div style="font-size:13.5px;font-weight:800;color:#f5d97a;margin-bottom:3px">Settle up</div>'
+      + res.pays.map(function (p) { return '<div style="' + line + '"><span style="flex:1;min-width:0">' + _ptEsc(p.from) + ' pays ' + _ptEsc(p.to) + '</span><span style="font-weight:800">' + ptMoneyFmt(p.cents) + '</span></div>'; }).join('') + '</div>';
+  }
+  return h;
+};
+var ptFr453LockedHtml = window.ptFr453LockedHtml = function (cfg, roundId) {
+  var res = window.ptFr453Locked(cfg, roundId); if (!res) return '';
+  return '<div style="margin-bottom:6px"><div style="font-size:12px;color:#c9a84c;font-weight:800;margin:10px 2px 6px">\ud83d\udd12 Final results</div>' + window.ptFr453Html(res) + '</div>';
+};
+var _ptFr453Recipe = window._ptFr453Recipe = function (cfg, rid) {
+  var w = cfg && cfg.wizard ? cfg.wizard[String(rid)] : null;
+  w = w ? JSON.parse(JSON.stringify(w)) : {};
+  w.indiv = w.indiv || []; w.matches = w.matches || [];
+  if (!Array.isArray(w.sets) || !w.sets.length) { var t0 = w.teams || {}; w.sets = [{ size: t0.size || null, list: t0.list || [], odd: t0.odd || [], games: w.teamGames || [] }]; }
+  w.sets.forEach(function (q) { q.list = q.list || []; q.odd = q.odd || []; q.games = q.games || []; });
+  w.teams = w.sets[0]; w.teamGames = w.sets[0].games;
+  return w;
+};
+var ptFr453MatchOk = window.ptFr453MatchOk = function (x, m) {
+  var n = m.type === '2v2' ? 2 : 1, all = (m.a || []).concat(m.b || []), ids = {};
+  x.players.forEach(function (p) { ids[String(p.roster_id)] = 1; });
+  return m.a.length === n && m.b.length === n && all.every(function (r) { return ids[String(r)]; });
+};
+var ptFr453Match = window.ptFr453Match = function (x, m) {
+  if (!window.ptFr453MatchOk(x, m)) return null;
+  var allow = (Number(m.allow) >= 5 && Number(m.allow) <= 150) ? Number(m.allow) : 100, srv = window.ptFr453Srv(x, allow), cfg = { matches: {} };
+  cfg.matches[String(x.round.id)] = [{ a: m.a, b: m.b, type: m.type, scoring: m.scoring, bet: m.bet, press: m.press }];
+  var mm = ptFr218Model(cfg, x.round, x.players, x.byP, srv).matches[0]; if (!mm) return null;
+  var nm = function (r) { var p = x.players.filter(function (q) { return String(q.roster_id) === String(r); })[0]; return p ? p.name : '#' + r; };
+  var ph = ptFr218Ph(mm.m, function (id) { return srv[String(id)].ch; }), all = m.a.concat(m.b);
+  var say = function (g) { return { won: g.score > 0 ? 'A' : g.score < 0 ? 'B' : '', up: Math.abs(g.score), done: !!g.settled, played: g.holesPlayed }; };
+  var full = all.every(function (r) { return window.ptFr453Thru(x, r) >= 18; });
+  var short = function (r) { var w = nm(r).split(' '), f = w[0]; return all.some(function (q) { return q !== r && nm(q).split(' ')[0] === f; }) && w.length > 1 ? f + ' ' + w[w.length - 1].charAt(0) : f; };
+  var sl = function (ids) { return m.type === '2v2' ? ids.map(short).join(' + ') : nm(ids[0]); };
+  return { type: m.type, a: m.a.map(function (r) { return { roster_id: String(r), name: nm(r) }; }), b: m.b.map(function (r) { return { roster_id: String(r), name: nm(r) }; }),
+    a_lbl: mm.aLbl, b_lbl: mm.bLbl, a_short: sl(m.a), b_short: sl(m.b), bet: mm.m.bet, scoring: mm.m.scoring, press: m.press === 'off' ? 'off' : 'auto', allow: allow, thru: mm.thru, finished: full,
+    counted: full || !!m.count || (!!x.asis && mm.thru > 0), dollars_a: mm.dA,
+    strokes: all.map(function (r) { return { name: nm(r), n: ph[String(r)] || 0 }; }),
+    games: mm.games.map(function (g) {
+      return g.isFrontPress ? { label: g.label, press: true, legs: [Object.assign({ at: 'at 9' }, say(g.leg9)), Object.assign({ at: 'at 18' }, say(g.leg18))], each: mm.m.bet }
+                            : { label: g.label, press: !!g.isPress, legs: [say(g)], each: g.value };
+    }) };
+};
+var ptFr453MatchHtml = window.ptFr453MatchHtml = function (R) {
+  var side = function (k) { return k === 'A' ? R.a_lbl : R.b_lbl; }, per = R.type === '2v2' ? ' each' : '';
+  var d = Math.abs(R.dollars_a), top = d === 0 ? (R.finished ? 'All square. No money moves.' : R.thru ? 'All square so far.' : 'Not started yet.') : _ptEsc(side(R.dollars_a > 0 ? 'A' : 'B')) + (!R.finished ? ' up ' : R.type === '2v2' ? ' win ' : ' wins ') + ptMoneyFmt(d * 100) + per;
+  var st = R.strokes.filter(function (s) { return s.n > 0; });
+  var h = '<div style="font-size:16px;font-weight:900;color:' + (d ? '#7fd6a0' : '#eef3ee') + ';margin:2px 0 3px">' + top + '</div>'
+    + '<div style="font-size:12px;color:rgba(255,255,255,.62);line-height:1.5;margin-bottom:5px">$' + R.bet + ' Nassau' + (R.type === '2v2' ? (R.scoring === '1pt' ? ', low ball' : ', high and low ball') : '') + (R.press === 'off' ? ', no presses' : ', auto press at 2 down')
+    + (R.allow !== 100 ? ', ' + R.allow + '% handicap' : '') + '. ' + (st.length ? _ptEsc(st.map(function (s) { return s.name + ' gets ' + s.n; }).join(', ')) + '.' : 'No strokes given.') + '</div>';
+  R.games.forEach(function (g) {
+    g.legs.forEach(function (l, i) {
+      var txt = !l.played ? 'not played' : !l.won ? (l.done ? 'halved' : 'all square') : _ptEsc(l.won === 'A' ? R.a_short : R.b_short) + ' ' + l.up + ' up';
+      h += '<div style="display:flex;gap:8px;padding:3px 0;font-size:13px"><span style="flex:1;min-width:0;color:rgba(255,255,255,.7)">' + _ptEsc(String(g.label).replace('H18\u201318', 'H18')) + (l.at ? ', ' + l.at : '') + '</span><span style="font-weight:700;color:#eef3ee">' + txt + '</span><span style="width:46px;text-align:right;color:' + (l.won ? '#7fd6a0' : 'rgba(255,255,255,.5)') + ';font-weight:700">' + (l.won ? '$' + g.each : '\u2013') + '</span></div>';
+    });
+  });
+  if (!R.finished) h += '<div style="font-size:12.5px;color:#f0b56a;margin-top:5px;line-height:1.45">Thru ' + R.thru + '. ' + (R.counted ? 'Counted as it stands.' : 'Not finished, so it is not in the money.') + '</div>';
+  return h;
+};
+var PT_FR458 = [['fourUnder', '4 under or better'], ['albatross', 'Net albatross'], ['eagle', 'Net eagle'], ['birdie', 'Net birdie'], ['par', 'Net par'], ['bogey', 'Net bogey'], ['double', 'Net double or worse']];
+window.PT_FR458 = PT_FR458;
+var _ptFr458Tbl = window._ptFr458Tbl = null;
+var _ptFr458With = window._ptFr458With = function (t, fn) { var was = window._ptFr458Tbl; window._ptFr458Tbl = t || null; try { return fn(); } finally { window._ptFr458Tbl = was; } };
+var _ptFr458Is = window._ptFr458Is = function (g) { var t = g.game === 'stableford' ? null : ptTeamParse(g.game); return g.game === 'stableford' || !!(t && t.basis === 'stableford'); };
+var _ptFr458Own = window._ptFr458Own = function (g) {
+  if (!g || !g.points || !window._ptFr458Is(g)) return null;
+  var o = {}, diff = false; PT_FR458.forEach(function (d) { var v = Number(g.points[d[0]]); o[d[0]] = g.points[d[0]] != null && isFinite(v) ? v : STABLEFORD_DEFAULTS[d[0]]; if (o[d[0]] !== STABLEFORD_DEFAULTS[d[0]]) diff = true; });
+  return diff ? o : null;
+};
+var _ptFr458Say = window._ptFr458Say = function (p) { return p ? PT_FR458.filter(function (d) { return p[d[0]] !== STABLEFORD_DEFAULTS[d[0]]; }).map(function (d) { return d[1].charAt(0).toLowerCase() + d[1].slice(1) + ' ' + String(p[d[0]]).replace('-', '\u2212'); }).join(', ') : ''; };
+var _ptFr460Games = window._ptFr460Games = function (S, q) {
+  var cfg = S.cfg, r = q.r, lock = window.ptFr453LockedHtml(cfg, r.id); if (lock) return lock;
+  var w = window._ptFr453Recipe(cfg, r.id), gs = window.ptFr457Games(w), due = window.ptFr17Players(S.groups, cfg), head = function (t) { return '<div style="font-size:13px;font-weight:800;color:#c9a84c;margin:18px 2px 4px">Today\u2019s games</div><div style="font-size:12.5px;color:rgba(255,255,255,.65);margin:0 2px 9px;line-height:1.45">' + t + '</div>'; };
+  if (!gs.length) {
+    if (!ptPotCfg(cfg, r.id) && !ptSkinsCfg(cfg, r.id)) return '';
+    var g = window.ptFr17GamesHtml(cfg, r, due, q.byP, null, S.groups); return g ? '<div style="margin-top:18px">' + g + '</div>' : '';
+  }
+  var nm = {}, pl = due.filter(function (p) { nm[String(p.roster_id)] = 1; return q.byP[String(p.roster_id)]; });
+  (((q.lb || {}).standings) || []).forEach(function (e) { var k = String((e.data || {}).roster_id != null ? e.data.roster_id : q.rid[String((e.data || {}).player_id)]); if (q.byP[k] && !nm[k]) { nm[k] = 1; pl.push({ roster_id: Number(k), name: e.name, handicap: (e.data || {}).handicap }); } });
+  if (!pl.length) return '';
+  var x = { round: r, rounds: [r], players: pl, field: pl, byP: q.byP, srv: window._ptSrvCHGet(r.id) || null, evCfg: cfg, pre: false }, T = { x: x, w: w, set: 0 };
+  x.srvFull = window.ptFr453Srv(x, 100); window._ptFr453Asis(T);
+  if (pl.some(function (p) { return window.ptFr453Thru(x, p.roster_id) < 18; })) x.asis = true;
+  w.matches = []; var res = window.ptFr453Compute(x, w), wait = gs.filter(function (z) { return z.set && z.set.list.filter(function (t) { return t.players.length; }).length < 2; });
+  res.games.forEach(function (G) { G.returned = false; G.rows.forEach(function (o) { o.cents = 0; (o.players || []).forEach(function (m) { m.cents = 0; }); }); });
+  return head('Unofficial. Nothing is final until the results are locked.') + window.ptFr453Html({ asis: x.asis, games: res.games, matches: [], day: [], pays: [] })
+    + (wait.length ? '<div style="font-size:13px;color:rgba(255,255,255,.7);line-height:1.5;margin:2px 2px 8px">' + _ptEsc(wait.map(function (z) { return window.ptFr453Label(z.g); }).join(' and ')) + ': the teams get picked after the round.</div>' : '');
+};
+var ptFr457Games = window.ptFr457Games = function (w) {
+  var out = []; if (!w) return out;
+  (w.indivOn ? w.indiv || [] : []).forEach(function (g) { out.push({ g: g, size: null, set: null }); });
+  var sets = Array.isArray(w.sets) ? w.sets : [{ size: (w.teams || {}).size, list: (w.teams || {}).list, games: w.teamGames }];
+  (w.teamOn ? sets : []).forEach(function (q) { (q.games || []).forEach(function (g) { out.push({ g: g, size: q.size, set: q }); }); });
+  return out;
+};
+var PT_DEFAULT_COURSE = { rating: 69.6, slope: 119, par: 70 };
+window.PT_DEFAULT_COURSE = PT_DEFAULT_COURSE;
+function ptGetSI(courseId, tee) {
+  var course = ptGetCourse(courseId);
+  if (!course) return null;
+  if (tee && course.tees) {
+    var td = course.tees.find(function(t){ return t.name.toLowerCase() === tee.toLowerCase(); });
+    if (td && td.handicaps && td.handicaps.length === 18) { var _s435 = ptSi18(td.handicaps, course.si); if (_s435) return _s435; }
+  }
+  return course.si && course.si.length === 18 ? course.si : null;
+}
+window.ptGetSI = ptGetSI;
+function ptGetHolePars(courseId, tee) {
+  var course = ptGetCourse(courseId);
+  if (!course) return null;
+  if (tee && course.tees) {
+    var td = course.tees.find(function(t){ return t.name.toLowerCase() === tee.toLowerCase(); });
+    if (td && td.pars && td.pars.length === 18) return td.pars;
+  }
+  return course.par && course.par.length === 18 ? course.par : null;
+}
+window.ptGetHolePars = ptGetHolePars;
+function ptStablefordPts(diff, gross) {
+  if (window._ptFr458Tbl) return stablefordPointsForNet(-diff, window._ptFr458Tbl);
+  return Math.max(0, 2 + diff);
+}
+window.ptStablefordPts = ptStablefordPts;
+function ptStrokesOnHole(courseHdcp, holeSI) {
+  var strokes = Math.floor(courseHdcp / 18) + (holeSI <= (courseHdcp % 18) ? 1 : 0);
+  if (courseHdcp < 0) {
+    var _absCh = Math.abs(courseHdcp);
+    strokes = -(Math.floor(_absCh / 18) + (holeSI > 18 - (_absCh % 18) ? 1 : 0));
+  }
+  return strokes;
+}
+window.ptStrokesOnHole = ptStrokesOnHole;
+function ptCalcStablefordPoints(grossScores, courseId, tee, hdcpIndex, srvCourseHdcp) {
+  var si    = ptGetSI(courseId, tee);
+  var pars  = ptGetHolePars(courseId, tee);
+  var courseHdcp;
+  if (srvCourseHdcp != null && isFinite(srvCourseHdcp)) {
+    courseHdcp = Math.round(srvCourseHdcp);
+  } else {
+    var teeData = ptResolveCourse(courseId, tee);
+    courseHdcp = Math.round(ptCalcCourseHandicap(hdcpIndex || 0, teeData.slope, teeData.rating, teeData.par));
+  }
+  var pointsArr = new Array(18).fill(null);
+  var total = 0;
+  var played = 0;
+  grossScores.forEach(function(s) {
+    var hIdx = s.hole - 1;
+    if (hIdx < 0 || hIdx > 17) return;
+    var gross = s.gross_score;
+    if (!gross || gross <= 0) return;
+    var holeSI  = si ? si[hIdx] : (hIdx + 1);
+    var holePar = pars ? pars[hIdx] : 4;
+    var strokes = ptStrokesOnHole(courseHdcp, holeSI);
+    var net = gross - strokes;
+    var diff = holePar - net;
+    var pts = ptStablefordPts(diff, gross);
+    pointsArr[hIdx] = pts;
+    total += pts;
+    played++;
+  });
+  return { total_points: total, holes_played: played, points_per_hole: pointsArr };
+}
+window.ptCalcStablefordPoints = ptCalcStablefordPoints;
+function ptResolveCourse(courseId, tee) {
+  if (!courseId || !tee || !PARDS_COURSES) return PT_DEFAULT_COURSE;
+  var course = PARDS_COURSES.find(function(c){ return c.id === courseId; });
+  if (!course || !course.tees) return PT_DEFAULT_COURSE;
+  var teeData = course.tees.find(function(t){ return t.name.toLowerCase() === tee.toLowerCase(); });
+  if (!teeData) return PT_DEFAULT_COURSE;
+  return { rating: teeData.rating, slope: teeData.slope, par: teeData.par };
+}
+window.ptResolveCourse = ptResolveCourse;
+function ptCalcCourseHandicap(hdcpIndex, slope, rating, par) {
+  return hdcpIndex * (slope / 113) + (rating - par);
+}
+window.ptCalcCourseHandicap = ptCalcCourseHandicap;
+function ptFr213Pick(list, n, lowWins) {
+  var a = list.slice();
+  a.sort(function (x, y) { return (y.h - x.h) || (lowWins ? x.v - y.v : y.v - x.v); });
+  return a.slice(0, n);
+}
+window.ptFr213Pick = ptFr213Pick;
+function ptIsStblFmt(f) { return /stableford/.test(String(f || '')); }
+window.ptIsStblFmt = ptIsStblFmt;
+var ptQuotaScaleOf = window.ptQuotaScaleOf = function (f) {
+  var k = String(f || '');
+  if (k === 'individual_chicago') return 'chicago';
+  if (k === 'individual_quota')   return 'quota';
+  return null;
+};
+var ptQuotaBase = window.ptQuotaBase = function (sc) { return sc === 'chicago' ? 39 : 36; };
+var ptQuotaPts = window.ptQuotaPts = function (gross, par, sc) {
+  if (!gross || gross <= 0 || par == null) return 0;
+  var diff = par - gross;
+  if (diff <= -2) return 0;
+  if (sc !== 'chicago') return Math.max(0, 2 + diff);
+  if (diff === -1) return 1;
+  if (diff === 0)  return 2;
+  return 4 * Math.pow(2, diff - 1);
+};
+function ptRoundRule(f) { return f === 'individual_tombstone' ? 'stableford'   : window.ptQuotaScaleOf(f) ? 'stableford' : f === 'individual_low_net' ? 'net' : f === 'individual_better9' ? 'net'   : (f === 'individual_crisscross_par' || f === 'individual_crisscross_mir') ? 'net'   : f === 'callaway' ? 'net' : f === 'individual_low_gross' ? 'gross' : ptIsStblFmt(f) ? 'stableford' : 'gross'; }
+window.ptRoundRule = ptRoundRule;
+var PT_XOFN_RE = /^team_([1-8])of([2-8])(sh)?_(net|gross|stableford)$/;
+window.PT_XOFN_RE = PT_XOFN_RE;
+function ptXofNParse(f) { var m = PT_XOFN_RE.exec(String(f || '')); return m ? { count: +m[1], size: +m[2], basis: m[4], shamble: !!m[3] } : null; }
+window.ptXofNParse = ptXofNParse;
+var PT_XOFN_ALLOW = { '1of2':100, '2of2':100, '1of3':75, '2of3':85, '3of3':100, '1of4':75, '2of4':85, '3of4':100, '4of4':100, '1of5':75, '2of5':85, '3of5':100, '4of5':100, '5of5':100, '1of6':75, '2of6':85, '3of6':100, '4of6':100, '5of6':100, '6of6':100 };
+window.PT_XOFN_ALLOW = PT_XOFN_ALLOW;
+function ptXofNDefaultAllow(count, size) { var v = PT_XOFN_ALLOW[count + 'of' + size]; return v != null ? v : 100; }
+window.ptXofNDefaultAllow = ptXofNDefaultAllow;
+function ptXofNAllow(cfg, round) {
+  var p = ptTeamParse(round && round.format); if (!p) return 100;
+  var o = cfg && cfg.xofn_allow ? cfg.xofn_allow[String(round.id)] : null;
+  return (o != null && isFinite(+o) && +o > 0) ? +o : ptXofNDefaultAllow(p.count, p.size);
+}
+window.ptXofNAllow = ptXofNAllow;
+function ptXofNLabel(f, pct) {
+  if (String(f || '') === 'team_1net1gross') return '1 Net + 1 Gross \u00b7 two players' + (pct != null ? ' \u00b7 ' + pct + '%' : '');
+  var c = ptCccParse(f); if (c) return ptCccLabel(f, pct);
+  var _oe = ptOeParse(f); if (_oe) return ptOeLabel(f, pct);
+  var _pp = ptParParse(f); if (_pp) return ptParLabel(f, pct);
+  var _gn2 = ptGnParse(f); if (_gn2) return ptGnLabel(f, pct);
+  var _cb2 = ptCbhParse(f); if (_cb2) return ptCbhLabel(f, pct);
+  var _fb2 = ptFbParse(f); if (_fb2) return ptFbLabel(f, pct);
+  var _co2 = ptColParse(f); if (_co2) return ptColLabel(f, pct);
+  var sg = ptSegParse(f); if (sg) return ptSegLabel(f, pct);
+  var p = ptXofNParse(f); if (!p) return String(f || '');
+  var b = p.basis === 'net' ? 'Net' : p.basis === 'gross' ? 'Gross' : 'Stableford';
+  return p.count + ' of ' + p.size + (p.shamble ? ' Shamble' : ' Best Ball') + ' · ' + b + (pct != null ? ' · ' + pct + '%' : '');
+}
+window.ptXofNLabel = ptXofNLabel;
+function ptSegAt(seg, holeIdx, holeCount) {
+  if (seg && seg.cycle && seg.cycle.length) return seg.cycle[holeIdx % seg.cycle.length];
+  if (seg && seg.split && seg.split.length) { var n = seg.split.length; return seg.split[Math.min(n - 1, Math.floor(holeIdx * n / (holeCount || 18)))]; }
+  return null;
+}
+window.ptSegAt = ptSegAt;
+var PT_CCC_RE = /^team_ccc(123|321)([tcw])_([3-8])_net$/;
+window.PT_CCC_RE = PT_CCC_RE;
+function ptCccParse(f) { var m = PT_CCC_RE.exec(String(f || '')); return m ? { dir: m[1], pat: m[2], size: +m[3], basis: 'net' } : null; }
+window.ptCccParse = ptCccParse;
+function ptCccSegSpec(dir, pat) {
+  var up = pat === 't' ? { split: [1, 2, 3] } : pat === 'c' ? { cycle: [1, 2, 3] } : { cycle: [1, 2, 3, 3, 2, 1] };
+  if (dir === '321') { if (up.split) up.split = up.split.slice().reverse(); else up.cycle = up.cycle.map(function (x) { return 4 - x; }); }
+  return up;
+}
+window.ptCccSegSpec = ptCccSegSpec;
+function ptCccCount(c, holeIdx, holeCount) { return ptSegAt(ptCccSegSpec(c.dir, c.pat), holeIdx, holeCount); }
+window.ptCccCount = ptCccCount;
+var PT_CCC_PATNAME = { t: 'Thirds', c: 'Rotating', w: 'Wave' };
+window.PT_CCC_PATNAME = PT_CCC_PATNAME;
+function ptCccLabel(f, pct) {
+  var c = ptCccParse(f); if (!c) return String(f || '');
+  return 'Cha Cha Cha ' + (c.dir === '123' ? '1-2-3' : '3-2-1') + ' (' + PT_CCC_PATNAME[c.pat] + ') · Net' + (pct != null ? ' · ' + pct + '%' : '');
+}
+window.ptCccLabel = ptCccLabel;
+var PT_SEG_RE = /^team_seg(666|99)_([1-8]{2,3})_([2-8])_(net|stableford)$/;
+window.PT_SEG_RE = PT_SEG_RE;
+function ptSegParse(f) {
+  var m = PT_SEG_RE.exec(String(f || '')); if (!m) return null;
+  if (m[2].length !== (m[1] === '666' ? 3 : 2)) return null;
+  var counts = m[2].split('').map(Number), size = +m[3];
+  for (var i = 0; i < counts.length; i++) if (counts[i] < 1 || counts[i] > size) return null;
+  return { pat: m[1], counts: counts, size: size, basis: m[4] };
+}
+window.ptSegParse = ptSegParse;
+function ptSegCount(sg, holeIdx, holeCount) { return ptSegAt({ split: sg.counts }, holeIdx, holeCount); }
+window.ptSegCount = ptSegCount;
+function ptSegLabel(f, pct) {
+  var sg = ptSegParse(f); if (!sg) return String(f || '');
+  return (sg.pat === '666' ? '6-6-6' : '9-9') + ' (' + sg.counts.join('-') + ' of ' + sg.size + ' by segment) · '
+    + (sg.basis === 'net' ? 'Net' : 'Stableford') + (pct != null ? ' · ' + pct + '%' : '');
+}
+window.ptSegLabel = ptSegLabel;
+var PT_SEGF_KINDS = { best: 1, sh: 1, scr: 1, alt: 1 };
+window.PT_SEGF_KINDS = PT_SEGF_KINDS;
+function ptSegIdxAt(nSeg, holeIdx, holeCount) { return Math.min(nSeg - 1, Math.floor(holeIdx * nSeg / (holeCount || 18))); }
+window.ptSegIdxAt = ptSegIdxAt;
+function ptSegFmtCfg(cfg, round) {
+  var sg = ptSegParse(round && round.format); if (!sg) return null;
+  var m = cfg && cfg.seg_fmt ? cfg.seg_fmt[String(round.id)] : null; if (!m) return null;
+  var n = sg.counts.length;
+  if (!m.fmt || !m.alw || m.fmt.length !== n || m.alw.length !== n) return null;
+  for (var i = 0; i < n; i++) {
+    if (!PT_SEGF_KINDS[m.fmt[i]]) return null;
+    var a = +m.alw[i]; if (!(isFinite(a) && a >= 0 && a <= 200)) return null;
+    if (m.fmt[i] === 'alt' && sg.size !== 2) return null;
+  }
+  return { sg: sg, fmt: m.fmt.slice(), alw: m.alw.map(Number), mode: m.mode === 'gg' ? 'gg' : 'std' };
+}
+window.ptSegFmtCfg = ptSegFmtCfg;
+function ptSegGgPh(segf, courseId, tee, hdcpIndex, srv) {
+  var raw;
+  if (srv && srv.ch != null) raw = Number(srv.ch);
+  else { var td = ptResolveCourse(courseId, tee); raw = ptCalcCourseHandicap(hdcpIndex || 0, td.slope, td.rating, td.par); }
+  var n = segf.alw.length;
+  return segf.alw.map(function (a) { return Math.round(raw * (Number(a) || 0) / 100 / n); });
+}
+window.ptSegGgPh = ptSegGgPh;
+function ptSegGgStrokes(segf, phLegs, si) {
+  var n = segf.alw.length, out = [], h;
+  for (h = 0; h < 18; h++) out.push(0);
+  for (var leg = 0; leg < n; leg++) {
+    var start = Math.round(leg * 18 / n), end = Math.round((leg + 1) * 18 / n);
+    var idxs = []; for (h = start; h < end; h++) idxs.push(h);
+    idxs.sort(function (a, b) { return ((si && si[a]) || a + 1) - ((si && si[b]) || b + 1); });
+    var ph = phLegs[leg] || 0, neg = ph < 0, q = Math.abs(ph), len = idxs.length;
+    for (var r = 0; r < len; r++) {
+      var base = Math.floor(q / len) + (r < (q % len) ? 1 : 0);
+      out[neg ? idxs[len - 1 - r] : idxs[r]] = neg ? -base : base;
+    }
+  }
+  return out;
+}
+window.ptSegGgStrokes = ptSegGgStrokes;
+var PT_OE_RE = /^team_oe(12|21)_([2-8])_(net|stableford)$/;
+window.PT_OE_RE = PT_OE_RE;
+var PT_PAR_RE = /^team_par(123|321)_([3-8])_(net|stableford)$/;
+window.PT_PAR_RE = PT_PAR_RE;
+function ptParParse(f) { var m = PT_PAR_RE.exec(String(f || '')); return m ? { dir: m[1], size: +m[2], basis: m[3] } : null; }
+window.ptParParse = ptParParse;
+function ptParCount(pd, par) {
+  var p = Number(par) || 4;
+  var up = p <= 3 ? 1 : p === 4 ? 2 : 3;
+  return pd.dir === '321' ? 4 - up : up;
+}
+window.ptParCount = ptParCount;
+function ptParLabel(f, pct) {
+  var o = ptParParse(f); if (!o) return String(f || '');
+  return (o.dir === '321' ? '3-2-1' : '1-2-3') + ' of ' + o.size + ' by par (P3/P4/P5) \u00b7 '
+    + (o.basis === 'net' ? 'Net' : 'Stableford') + (pct != null ? ' \u00b7 ' + pct + '%' : '');
+}
+window.ptParLabel = ptParLabel;
+function ptOeParse(f) { var m = PT_OE_RE.exec(String(f || '')); return m ? { dir: m[1], size: +m[2], basis: m[3] } : null; }
+window.ptOeParse = ptOeParse;
+function ptOeCount(oe, holeIdx, holeCount) { return ptSegAt({ cycle: oe.dir === '21' ? [2, 1] : [1, 2] }, holeIdx, holeCount); }
+window.ptOeCount = ptOeCount;
+function ptOeLabel(f, pct) {
+  var o = ptOeParse(f); if (!o) return String(f || '');
+  return 'Odds & Evens (' + (o.dir === '21' ? '2 odd / 1 even' : '1 odd / 2 even') + ', teams of ' + o.size + ') \u00b7 '
+    + (o.basis === 'net' ? 'Net' : 'Stableford') + (pct != null ? ' \u00b7 ' + pct + '%' : '');
+}
+window.ptOeLabel = ptOeLabel;
+var PT_CBH_RE = /^team_cbh([0-8]{18})_([2-8])_(net|stableford)$/;
+window.PT_CBH_RE = PT_CBH_RE;
+function ptCbhParse(f) {
+  var m = PT_CBH_RE.exec(String(f || '')); if (!m) return null;
+  var counts = m[1].split('').map(Number);
+  if (!counts.some(function (c) { return c > 0; })) return null;
+  return { counts: counts, size: +m[2], basis: m[3] };
+}
+window.ptCbhParse = ptCbhParse;
+function ptCbhLabel(f, pct) {
+  var o = ptCbhParse(f); if (!o) return String(f || '');
+  return 'Custom Balls Per Hole (teams of ' + o.size + ') \u00b7 ' + (o.basis === 'net' ? 'Net' : 'Stableford') + (pct != null ? ' \u00b7 ' + pct + '%' : '');
+}
+window.ptCbhLabel = ptCbhLabel;
+var PT_COL_RE = /^team_col([1-8])_([2-8])_(net|gross|stableford)$/;
+window.PT_COL_RE = PT_COL_RE;
+function ptColParse(f) {
+  var m = PT_COL_RE.exec(String(f || ''));
+  if (!m) return null;
+  var n = +m[1], size = +m[2];
+  if (n > size) return null;
+  return { n: n, size: size, basis: m[3] };
+}
+window.ptColParse = ptColParse;
+function ptColLabel(f, pct) {
+  var o = ptColParse(f); if (!o) return String(f || '');
+  return 'College Scoring \u2014 best ' + o.n + ' of ' + o.size + ' player totals \u00b7 '
+    + (o.basis === 'net' ? 'Net' : o.basis === 'gross' ? 'Gross' : 'Stableford')
+    + (pct != null ? ' \u00b7 ' + pct + '%' : '');
+}
+window.ptColLabel = ptColLabel;
+function ptColPick(hv, p) {
+  var list = [], i, h, x;
+  for (i = 0; i < hv.length; i++) {
+    var v = 0, hn = 0;
+    for (h = 1; h <= 18; h++) {
+      x = hv[i] ? hv[i][h] : null; if (x == null) continue;
+      v += (p.basis === 'stableford' ? x.pts : (p.basis === 'gross' ? x.gross : x.net));
+      hn++;
+    }
+    list.push({ i: i, v: v, h: hn });
+  }
+  var take = Math.min(p.col.n, list.length);
+  return ptFr213Pick(list, take, p.basis !== 'stableford').map(function (o) { return o.i; });
+}
+window.ptColPick = ptColPick;
+function ptColHole(hv, chosen, p, h) {
+  var sum = 0;
+  for (var k = 0; k < chosen.length; k++) {
+    var x = hv[chosen[k]] ? hv[chosen[k]][h] : null;
+    if (x == null) return null;
+    sum += (p.basis === 'stableford' ? x.pts : (p.basis === 'gross' ? x.gross : x.net));
+  }
+  return chosen.length ? sum : null;
+}
+window.ptColHole = ptColHole;
+var PT_FB_RE = /^team_fb(gn|ng)_([2-5])_net$/;
+window.PT_FB_RE = PT_FB_RE;
+function ptFbParse(f) {
+  var m = PT_FB_RE.exec(String(f || ''));
+  return m ? { dir: m[1], size: +m[2], legs: m[1].split('') } : null;
+}
+window.ptFbParse = ptFbParse;
+function ptFbBasisAt(p, hole1) {
+  if (!p || !p.fb) return p ? p.basis : 'net';
+  return ptSegAt({ split: p.fb.legs }, hole1 - 1, 18) === 'g' ? 'gross' : 'net';
+}
+window.ptFbBasisAt = ptFbBasisAt;
+function ptFbLabel(f, pct) {
+  var o = ptFbParse(f); if (!o) return String(f || '');
+  return (o.dir === 'gn' ? 'Gross Front / Net Back' : 'Net Front / Gross Back')
+    + ' Best Ball \u00b7 teams of ' + o.size + (pct != null ? ' \u00b7 ' + pct + '%' : '');
+}
+window.ptFbLabel = ptFbLabel;
+var PT_GN_RE = /^team_g([12])n([23])_([3-8])_net$/;
+window.PT_GN_RE = PT_GN_RE;
+function ptGnParse(f) {
+  var m = PT_GN_RE.exec(String(f || '')); if (!m) return null;
+  var g = +m[1], n = +m[2], size = +m[3];
+  if (g + n > size) return null;
+  if (!((g === 1 && (n === 2 || n === 3)) || (g === 2 && n === 2))) return null;
+  return { g: g, n: n, size: size };
+}
+window.ptGnParse = ptGnParse;
+function ptGnLabel(f, pct) {
+  var o = ptGnParse(f); if (!o) return String(f || '');
+  return o.g + ' Gross ' + o.n + ' Net of ' + o.size + ' \u00b7 combined strokes' + (pct != null ? ' \u00b7 ' + pct + '%' : '');
+}
+window.ptGnLabel = ptGnLabel;
+function ptGnHole(balls, g, n) {
+  var L = balls.length;
+  if (L < g + n) return null;
+  var combos = [];
+  (function _c(start, pick) {
+    if (pick.length === g) { combos.push(pick.slice()); return; }
+    for (var i = start; i < L; i++) { pick.push(i); _c(i + 1, pick); pick.pop(); }
+  })(0, []);
+  var sums = [], minG = null;
+  combos.forEach(function (c, ci) {
+    var s2 = 0; c.forEach(function (i) { s2 += balls[i].g; });
+    sums[ci] = s2; if (minG == null || s2 < minG) minG = s2;
+  });
+  var best = null;
+  combos.forEach(function (c, ci) {
+    if (sums[ci] !== minG) return;
+    var rest = [];
+    for (var i = 0; i < L; i++) if (c.indexOf(i) === -1) rest.push(i);
+    rest.sort(function (a, b) { return balls[a].n - balls[b].n; });
+    var nIdx = rest.slice(0, n), ns = 0;
+    nIdx.forEach(function (i) { ns += balls[i].n; });
+    if (best == null || minG + ns < best.total) best = { total: minG + ns, gIdx: c.slice(), nIdx: nIdx };
+  });
+  return best;
+}
+window.ptGnHole = ptGnHole;
+function ptTeamParse(f) {
+  if (String(f || '') === 'team_1net1gross') return { count: null, size: 4, basis: 'net', n1g: true };
+  var p = ptXofNParse(f); if (p) return p;
+  var c = ptCccParse(f); if (c) return { count: null, size: c.size, basis: 'net', ccc: c };
+  var oe = ptOeParse(f); if (oe) return { count: null, size: oe.size, basis: oe.basis, oe: oe };
+  var pp = ptParParse(f); if (pp) return { count: null, size: pp.size, basis: pp.basis, par: pp };
+  var gn = ptGnParse(f); if (gn) return { count: null, size: gn.size, basis: 'net', gn: gn };
+  var cb = ptCbhParse(f); if (cb) return { count: null, size: cb.size, basis: cb.basis, cbh: cb };
+  var co = ptColParse(f); if (co) return { count: null, size: co.size, basis: co.basis, col: co };
+  var fb = ptFbParse(f); if (fb) return { count: 1, size: fb.size, basis: 'net', fb: fb };
+  var sg = ptSegParse(f); if (!sg) return null;
+  return { count: null, size: sg.size, basis: sg.basis, seg: sg };
+}
+window.ptTeamParse = ptTeamParse;
+var PT_SKINS_BASIS = { gross: 0, net: 1, half: 0.5 };
+window.PT_SKINS_BASIS = PT_SKINS_BASIS;
+function ptPotApportion(total, weights) {
+  var keys = [], sum = 0, k, out = {};
+  for (k in weights) if (weights[k] > 0) { keys.push(k); sum += weights[k]; }
+  if (!keys.length || !(sum > 0) || !(total > 0)) return out;
+  var used = 0, rem = [];
+  keys.forEach(function (kk) {
+    var exact = total * weights[kk] / sum, fl = Math.floor(exact);
+    out[kk] = fl; used += fl; rem.push([kk, exact - fl]);
+  });
+  rem.sort(function (a, b) { return b[1] - a[1]; });
+  var left = total - used;
+  for (var i = 0; i < left; i++) out[rem[i % rem.length][0]] += 1;
+  return out;
+}
+window.ptPotApportion = ptPotApportion;
+var ptPotPayRanks = window.ptPotPayRanks = function (ranks, sliceCents, places) {
+  var out = (ranks || []).map(function () { return 0; });
+  if (!(sliceCents > 0) || !out.length) return out;
+  var pl = (places && places.length) ? places : [100];
+  var grp = {};
+  ranks.forEach(function (r, i) { (grp[r] = grp[r] || []).push(i); });
+  var w = {};
+  Object.keys(grp).forEach(function (rk) {
+    var st0 = Number(rk) - 1, n0 = grp[rk].length;
+    for (var i = st0; i < st0 + n0 && i < pl.length; i++) if (pl[i] > 0) w[String(i)] = pl[i];
+  });
+  if (!Object.keys(w).length) w['0'] = 100;
+  var byPlace = ptPotApportion(sliceCents, w);
+  Object.keys(grp).forEach(function (rk) {
+    var idxs = grp[rk], start = Number(rk) - 1, pool = 0;
+    for (var i = start; i < start + idxs.length; i++) pool += (byPlace[String(i)] || 0);
+    if (!(pool > 0)) return;
+    var ew = {}; idxs.forEach(function (_, j) { ew[String(j)] = 1; });
+    var share = ptPotApportion(pool, ew);
+    idxs.forEach(function (ix, j) { out[ix] = share[String(j)] || 0; });
+  });
+  return out;
+};
+function ptPotCfg(cfg, roundId, field) {
+  var row = ((cfg && cfg.pot) || {})[String(roundId)];
+  if (!row || !(row.ante_cents > 0)) return null;
+  var ante = Math.round(row.ante_cents), k;
+  if (row.mode === 'pct') {
+    var pct = {}, places = {};
+    for (k in (row.split_pct || {})) if (row.split_pct[k] > 0) pct[k] = Number(row.split_pct[k]);
+    for (k in (row.places_pct || {})) places[k] = row.places_pct[k];
+    var f = Math.max(0, Math.trunc(Number(field) || 0));
+    var _tbl369 = (row.places_tbl && typeof row.places_tbl === 'object') ? row.places_tbl : {};
+    var _seg362 = (row.segments && typeof row.segments === 'object') ? row.segments : null;
+    if (!(f > 0)) return { ante_cents: ante, split: {}, mode: 'pct', split_pct: pct, places_pct: places, places_tbl: _tbl369, segments: _seg362, collect: (row.collect && typeof row.collect === 'object') ? row.collect : null, _pctUnresolved: true };
+    return { ante_cents: ante, split: ptPotApportion(ante * f, pct), mode: 'pct', split_pct: pct, places_pct: places, places_tbl: _tbl369, segments: _seg362, collect: (row.collect && typeof row.collect === 'object') ? row.collect : null, field: f };
+  }
+  var split = {};
+  for (k in (row.split || {})) if (row.split[k] > 0) split[k] = Math.round(row.split[k]);
+  return { ante_cents: ante, split: split };
+}
+window.ptPotCfg = ptPotCfg;
+function ptCountback(aHoles, bHoles, aFinished, bFinished) {
+  if (!aFinished || !bFinished) return 0;
+  aHoles = aHoles || {}; bHoles = bHoles || {};
+  for (var h = 18; h >= 1; h--) {
+    var a = aHoles[h], b = bHoles[h];
+    var aHas = a != null, bHas = b != null;
+    if (!aHas && !bHas) continue;
+    if (!aHas) return 1;
+    if (!bHas) return -1;
+    if (a !== b) return b - a;
+  }
+  return 0;
+}
+window.ptCountback = ptCountback;
+function ptMoneyFmt(cents) {
+  var n = (cents || 0) / 100;
+  var s = (n === Math.floor(n) ? String(n) : n.toFixed(2));
+  return '$' + s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+window.ptMoneyFmt = ptMoneyFmt;
+function ptMoneyWholeArr(centsArr) {
+  var arr = centsArr || [], tot = 0, w = {}, i;
+  for (i = 0; i < arr.length; i++) { var c = Number(arr[i]) || 0; tot += c; if (c > 0) w[String(i)] = c; }
+  var target = Math.round(tot / 100);
+  if (!(target > 0)) return arr.map(function () { return 0; });
+  var d = ptPotApportion(target, w);
+  return arr.map(function (_x, ix) { return (d[String(ix)] || 0) * 100; });
+}
+window.ptMoneyWholeArr = ptMoneyWholeArr;
+var ptRoundTeams = window.ptRoundTeams = function (cfg, round, groups) {
+  groups = groups || [];
+  var row = null;
+  try {
+    var all = cfg && cfg.rteams;
+    if (all && typeof all === 'object' && !Array.isArray(all)) row = all[String(round && round.id)];
+  } catch (e) { row = null; }
+  var list = row && row.list;
+  if (Object.prototype.toString.call(list) !== '[object Array]' || !list.length) return groups;
+  var byId = {};
+  groups.forEach(function (g) {
+    (g.players || []).forEach(function (p) { if (p && p.roster_id != null) byId[String(p.roster_id)] = p; });
+  });
+  try {
+    (((cfg || {}).event_roster) || []).forEach(function (p) {
+      if (p && p.id != null && !byId[String(p.id)]) byId[String(p.id)] = { roster_id: p.id, name: p.name, handicap: (p.hcp != null ? p.hcp : null) };
+    });
+  } catch (e2) {}
+  return list.map(function (t, i) {
+    return {
+      id: (t.id != null ? t.id : -(i + 1)),
+      name: t.name || ('Team ' + (i + 1)),
+      players: (t.players || []).map(function (rid) {
+        return byId[String(rid)] || { roster_id: rid, name: 'Player ' + rid, handicap: null };
+      })
+    };
+  });
+};
+var _ptHcpMiss = window._ptHcpMiss = { n: 0, rounds: {}, ids: {} };
+var _ptHcpIdx = window._ptHcpIdx = function (pl, roundId) {
+  var h = pl ? pl.handicap : null;
+  if (h != null && h !== '' && isFinite(Number(h))) return Number(h);
+  try {
+    var M = window._ptHcpMiss;
+    M.n++;
+    var rk = String(roundId == null ? '?' : roundId);
+    M.rounds[rk] = (M.rounds[rk] || 0) + 1;
+    var ik = String((pl && pl.roster_id != null) ? pl.roster_id : '?');
+    M.ids[ik] = (M.ids[ik] || 0) + 1;
+  } catch (_e) {}
+  return 0;
+};
+function ptSkinsCfg(cfg, roundId) {
+  var all = (cfg && cfg.skins) || {};
+  var row = all[String(roundId)] || null;
+  if (!row || !row.on) return null;
+  return { on: true, basis: PT_SKINS_BASIS[row.basis] != null ? row.basis : 'half',
+           pot_cents: row.pot_cents > 0 ? Math.round(row.pot_cents) : 0 };
+}
+window.ptSkinsCfg = ptSkinsCfg;
+function ptSkinsCompute(players, scoresByPlayer, courseId, tee, basis, srv) {
+  var mult = PT_SKINS_BASIS[basis] != null ? PT_SKINS_BASIS[basis] : 0.5;
+  var si = ptGetSI(courseId, tee);
+  var td = ptResolveCourse(courseId, tee);
+  var rowSI = [];
+  var rows = (players || []).map(function (p, _i) {
+    var s = srv ? srv[String(p.roster_id)] : null;
+    var ch = s && s.ch != null
+      ? Math.round(s.ch)
+      : Math.round(ptCalcCourseHandicap(p.handicap != null ? Number(p.handicap) : 0, td.slope, td.rating, td.par));
+    rowSI[_i] = (s && s.tee) ? (ptGetSI(courseId, s.tee) || si) : si;
+    return { roster_id: p.roster_id, name: p.name, ch: ch, skins: 0, holes: [],
+             g: scoresByPlayer[String(p.roster_id)] || {} };
+  });
+  var holes = [], total = 0;
+  for (var h = 1; h <= 18; h++) {
+    var best = null, tie = false, hSI = si ? si[h - 1] : h;
+    rows.forEach(function (r, _ri) {
+      var gross = r.g[h]; if (!(gross > 0)) return;
+      var _pSI = rowSI[_ri];
+      var _rSI = _pSI ? (_pSI[h - 1] || hSI) : hSI;
+      var net = gross - ptStrokesOnHole(r.ch, _rSI) * mult;
+      if (best === null || net < best.net) { best = { row: r, net: net, gross: gross }; tie = false; }
+      else if (net === best.net) tie = true;
+    });
+    if (best && !tie) {
+      best.row.skins++; best.row.holes.push(h); total++;
+      holes.push({ hole: h, roster_id: best.row.roster_id, name: best.row.name, net: best.net, gross: best.gross });
+    } else holes.push(null);
+  }
+  return { holes: holes, players: rows, total_skins: total };
+}
+window.ptSkinsCompute = ptSkinsCompute;
+function ptSkinsPayouts(pot_cents, players) {
+  var winners = (players || []).filter(function (p) { return p.skins > 0; });
+  if (!(pot_cents > 0) || !winners.length) return { per_skin_cents: 0, payouts: [] };
+  var total = winners.reduce(function (a, p) { return a + p.skins; }, 0);
+  var per = pot_cents / total;
+  var outs = winners.map(function (p) {
+    return { roster_id: p.roster_id, name: p.name, skins: p.skins,
+             cents: Math.round(p.skins * per / 100) * 100 };
+  });
+  outs.sort(function (a, b) { return b.skins - a.skins || (a.name < b.name ? -1 : 1); });
+  var paid = 0;
+  outs.forEach(function (o) { paid += o.cents; });
+  outs[0].cents += pot_cents - paid;
+  for (var i = 0; i < outs.length - 1; i++) {
+    if (outs[i].cents < 0) { outs[i + 1].cents += outs[i].cents; outs[i].cents = 0; }
+  }
+  return { per_skin_cents: per, payouts: outs };
+}
+window.ptSkinsPayouts = ptSkinsPayouts;
+var _ptSrvCH = window._ptSrvCH = window._ptSrvCH || {};
+var _ptSrvCHMiss = window._ptSrvCHMiss = window._ptSrvCHMiss || { n: 0, rounds: {} };
+var _ptSrvCHPut = window._ptSrvCHPut = function (roundId, byRoster) {
+  if (roundId == null || !byRoster) return null;
+  var m = {}, k, any = false;
+  for (k in byRoster) {
+    var r = byRoster[k];
+    if (r && r.ch != null) { m[k] = { ch: r.ch, tee: r.tee || null }; any = true; }
+  }
+  if (!any) return null;
+  window._ptSrvCH[String(roundId)] = m;
+  return m;
+};
+var _ptSrvCHGet = window._ptSrvCHGet = function (roundId) {
+  if (roundId == null) return null;
+  return window._ptSrvCH[String(roundId)] || null;
+};
+var _ptSrvCHFor = window._ptSrvCHFor = function (round, srv) {
+  if (srv) return srv;
+  var rid = round && round.id != null ? round.id : null;
+  var hit = window._ptSrvCHGet(rid);
+  if (hit) return hit;
+  window._ptSrvCHMiss.n++;
+  if (rid != null) window._ptSrvCHMiss.rounds[String(rid)] = (window._ptSrvCHMiss.rounds[String(rid)] || 0) + 1;
+  return null;
+};
+var ptFr17Players = window.ptFr17Players = function (groups, evCfg) {
+  var players = [], seen = {};
+  (groups || []).forEach(function (g) {
+    (g.players || []).forEach(function (p) {
+      if (!p.roster_id || seen[String(p.roster_id)]) return;
+      seen[String(p.roster_id)] = 1;
+      players.push({ roster_id: p.roster_id, name: p.name, handicap: p.handicap });
+    });
+  });
+  if (!players.length && evCfg && (evCfg.roster_mode === 'individual' || (Array.isArray(evCfg.event_roster) && evCfg.event_roster.length))) {
+    (evCfg.event_roster || []).forEach(function (p) {
+      if (!p || p.id == null || seen[String(p.id)]) return;
+      seen[String(p.id)] = 1;
+      players.push({ roster_id: p.id, name: p.name, handicap: p.hcp != null ? p.hcp : null });
+    });
+  }
+  try {
+    var _ot = evCfg && evCfg.offteam && typeof evCfg.offteam === 'object' && !Array.isArray(evCfg.offteam) ? evCfg.offteam : null;
+    if (_ot) Object.keys(_ot).forEach(function (rk) {
+      (Array.isArray(_ot[rk]) ? _ot[rk] : []).forEach(function (o) {
+        if (!o || o.roster_id == null || seen[String(o.roster_id)]) return;
+        seen[String(o.roster_id)] = 1;
+        players.push({ roster_id: o.roster_id, name: o.name || '', handicap: o.handicap != null ? o.handicap : null });
+      });
+    });
+  } catch (_e368) {}
+  return players;
+};
+var ptTombOf = window.ptTombOf = function (f) { return String(f || '') === 'individual_tombstone'; };
+var ptTombAllow = window.ptTombAllow = function (cfg, round) {
+  var o = (cfg && cfg.xofn_allow && round) ? cfg.xofn_allow[String(round.id)] : null;
+  return (o != null && isFinite(+o) && +o > 0) ? +o : 100;
+};
+var ptTombVal = window.ptTombVal = function (grossArr, courseId, tee, hdcpIndex, chOverride, allowPct) {
+  var byH = {}, any = false;
+  (grossArr || []).forEach(function (x) { if (x.hole >= 1 && x.hole <= 18 && x.gross_score > 0) { byH[x.hole] = x.gross_score; any = true; } });
+  if (!any) return null;
+  var pars = ptGetHolePars(courseId, tee), par = 0, h;
+  for (h = 1; h <= 18; h++) par += (pars && pars[h - 1] != null) ? pars[h - 1] : 4;
+  var chRaw;
+  if (chOverride != null && isFinite(chOverride)) chRaw = Number(chOverride);
+  else { var tdt = ptResolveCourse(courseId, tee); chRaw = ptCalcCourseHandicap(hdcpIndex || 0, tdt.slope, tdt.rating, tdt.par); }
+  var ch = Math.round(chRaw * ((allowPct == null ? 100 : allowPct) / 100));
+  var budget = par + ch;
+  var used = 0, last = 0;
+  for (h = 1; h <= 18; h++) {
+    if (!byH[h]) break;
+    last = h;
+    if (used + byH[h] >= budget) {
+      return { hole: h, shot: budget - used, budget: budget, par: par, ch: ch,
+               done: false, pending: false, holes: h, total: h * 100 + (budget - used) };
+    }
+    used += byH[h];
+  }
+  if (last === 18) {
+    var _spare = budget - used; if (!(_spare > 0)) _spare = 0;
+    var _g9 = 0, _g6 = 0, _g3 = 0, _h2;
+    for (_h2 = 10; _h2 <= 18; _h2++){ _g9 += byH[_h2]; if (_h2 >= 13) _g6 += byH[_h2]; if (_h2 >= 16) _g3 += byH[_h2]; }
+    var _cq = function (net) { net += 100; return net < 0 ? 0 : (net > 511 ? 511 : net); };
+    var _cb = ((511 - _cq(_g9 * 2 - ch)) * 512 + (511 - _cq(_g6 * 3 - ch))) * 512;
+    _cb = (_cb + (511 - _cq(_g3 * 6 - ch))) * 512 + (511 - _cq(byH[18] * 18 - ch));
+    return { hole: 18, shot: byH[18], budget: budget, par: par, ch: ch, spare: _spare,
+             done: true, pending: false, holes: 18, total: 1900 + _spare + _cb / 137438953472 };
+  }
+  return { hole: last, shot: byH[last], budget: budget, par: par, ch: ch,
+           done: false, pending: true, holes: last, total: last * 100 + byH[last] };
+};
+var ptTombLabel = window.ptTombLabel = function (r) {
+  if (!r) return '';
+  if (r.done) return 'Finished all 18' + (r.spare > 0 ? ' \u2014 ' + r.spare + ' shot' + (r.spare === 1 ? '' : 's') + ' to spare' : '');
+  return 'Hole ' + r.hole + ', shot ' + r.shot + (r.pending ? ' \u2014 still walking' : '');
+};
+var ptCcOf = window.ptCcOf = function (f) {
+  var k = String(f || '');
+  if (k === 'individual_crisscross_par')            return { dir: 'par', basis: 'net' };
+  if (k === 'individual_crisscross_par_stableford') return { dir: 'par', basis: 'stableford' };
+  if (k === 'individual_crisscross_mir')            return { dir: 'mir', basis: 'net' };
+  if (k === 'individual_crisscross_mir_stableford') return { dir: 'mir', basis: 'stableford' };
+  return null;
+};
+var ptCcPairs = window.ptCcPairs = function (dir) {
+  var out = [];
+  for (var i = 1; i <= 9; i++) out.push(dir === 'mir' ? [i, 19 - i] : [i, i + 9]);
+  return out;
+};
+var ptCcVal = window.ptCcVal = function (grossArr, courseId, tee, hdcpIndex, chOverride, basis, dir) {
+  var byH = {};
+  (grossArr || []).forEach(function (x) { if (x.hole >= 1 && x.hole <= 18 && x.gross_score > 0) byH[x.hole] = x.gross_score; });
+  var si = ptGetSI(courseId, tee), ch;
+  if (chOverride != null && isFinite(chOverride)) ch = Math.round(chOverride);
+  else { var tdc = ptResolveCourse(courseId, tee); ch = Math.round(ptCalcCourseHandicap(hdcpIndex || 0, tdc.slope, tdc.rating, tdc.par)); }
+  var one = function (hole) {
+    if (basis === 'stableford') {
+      return ptCalcStablefordPoints([{ hole: hole, gross_score: byH[hole] }], courseId, tee, hdcpIndex || 0, chOverride).total_points;
+    }
+    return byH[hole] - ptStrokesOnHole(ch, (si && si[hole - 1]) || hole);
+  };
+  var pairs = window.ptCcPairs(dir), val = 0, counted = 0, won = [];
+  for (var q = 0; q < pairs.length; q++) {
+    var a = pairs[q][0], b = pairs[q][1];
+    if (!byH[a] || !byH[b]) continue;
+    var va = one(a), vb = one(b);
+    var aWins = (basis === 'stableford') ? (va >= vb) : (va <= vb);
+    val += aWins ? va : vb;
+    won.push(aWins ? a : b);
+    counted++;
+  }
+  return counted ? { val: val, pairs: counted, won: won } : null;
+};
+var ptB9Of = window.ptB9Of = function (f) {
+  var k = String(f || '');
+  if (k === 'individual_better9') return 'net';
+  if (k === 'individual_better9_stableford') return 'stableford';
+  return null;
+};
+var ptB9Val = window.ptB9Val = function (grossArr, courseId, tee, hdcpIndex, chOverride, basis) {
+  var byH = {};
+  (grossArr || []).forEach(function (x) { if (x.hole >= 1 && x.hole <= 18 && x.gross_score > 0) byH[x.hole] = x.gross_score; });
+  var nines = [[1, 9, 'front'], [10, 18, 'back']], best = null;
+  for (var q = 0; q < 2; q++) {
+    var lo = nines[q][0], hi2 = nines[q][1], full = true;
+    for (var h = lo; h <= hi2; h++) if (!byH[h]) { full = false; break; }
+    if (!full) continue;
+    var val;
+    if (basis === 'stableford') {
+      var slice = [];
+      for (var h2 = lo; h2 <= hi2; h2++) slice.push({ hole: h2, gross_score: byH[h2] });
+      val = ptCalcStablefordPoints(slice, courseId, tee, hdcpIndex || 0, chOverride).total_points;
+    } else {
+      var si = ptGetSI(courseId, tee);
+      var ch;
+      if (chOverride != null && isFinite(chOverride)) ch = Math.round(chOverride);
+      else { var td9 = ptResolveCourse(courseId, tee); ch = Math.round(ptCalcCourseHandicap(hdcpIndex || 0, td9.slope, td9.rating, td9.par)); }
+      val = 0;
+      for (var h3 = lo; h3 <= hi2; h3++) val += byH[h3] - ptStrokesOnHole(ch, (si && si[h3 - 1]) || h3);
+    }
+    if (best == null || (basis === 'stableford' ? val > best.val : val < best.val)) best = { val: val, nine: nines[q][2] };
+  }
+  return best;
+};
+var ptFr20IndivRows = window.ptFr20IndivRows = function (g, round, players, byP, srv, cfg) {
+  srv = window._ptSrvCHFor(round, srv);
+  var _tombCfg246 = cfg || {};
+  var rule = ptRoundRule(g);
+  var td = ptResolveCourse(round.course_id, round.tee);
+  var rows = [];
+  (players || []).forEach(function (p) {
+    var hh = (byP && byP[String(p.roster_id)]) || {};
+    var arr = Object.keys(hh).map(function (h) { return { hole: parseInt(h, 10), gross_score: hh[h] }; });
+    if (!arr.length) return;
+    var s = srv ? srv[String(p.roster_id)] : null;
+    var pTee = (s && s.tee) ? s.tee : round.tee;
+    var chcp = (s && s.ch != null)
+      ? Math.round(s.ch)
+      : Math.round(ptCalcCourseHandicap(p.handicap != null ? Number(p.handicap) : 0, td.slope, td.rating, td.par));
+    var _q195 = window.ptQuotaScaleOf(g);
+    if (_q195) {
+      var _qp = ptGetHolePars(round.course_id, pTee);
+      var _qpts = 0, _qplayed = 0;
+      arr.forEach(function (x) {
+        var _hi = x.hole - 1;
+        if (_hi < 0 || _hi > 17) return;
+        if (!x.gross_score || x.gross_score <= 0) return;
+        _qplayed++;
+        _qpts += window.ptQuotaPts(x.gross_score, _qp ? _qp[_hi] : 4, _q195);
+      });
+      if (!_qplayed) return;
+      var _qt = window.ptQuotaBase(_q195) - chcp;
+      rows.push({ roster_id: p.roster_id, name: p.name, holes: _qplayed,
+                  total: _qpts - _qt, quota_pts: _qpts, quota_target: _qt });
+      return;
+    }
+    if (window.ptTombOf(g)) {
+      var _tb = window.ptTombVal(arr, round.course_id, pTee, p.handicap != null ? Number(p.handicap) : 0,
+                                 (s && s.ch != null) ? s.ch : null, window.ptTombAllow(_tombCfg246, round));
+      if (!_tb) return;
+      rows.push({ roster_id: p.roster_id, name: p.name, holes: _tb.holes, total: _tb.total,
+                  tomb_hole: _tb.hole, tomb_shot: _tb.shot, tomb_done: _tb.done,
+                  tomb_pending: _tb.pending, tomb_budget: _tb.budget, tomb_label: window.ptTombLabel(_tb) });
+      return;
+    }
+    var _cc245 = window.ptCcOf(g);
+    if (_cc245) {
+      var _ccr = window.ptCcVal(arr, round.course_id, pTee, p.handicap != null ? Number(p.handicap) : 0, (s && s.ch != null) ? s.ch : null, _cc245.basis, _cc245.dir);
+      if (!_ccr) return;
+      rows.push({ roster_id: p.roster_id, name: p.name, holes: _ccr.pairs * 2, total: _ccr.val, cc_pairs: _ccr.pairs, cc_won: _ccr.won });
+      return;
+    }
+    var _b9b = window.ptB9Of(g);
+    if (_b9b) {
+      var _b9r = window.ptB9Val(arr, round.course_id, pTee, p.handicap != null ? Number(p.handicap) : 0, (s && s.ch != null) ? s.ch : null, _b9b);
+      if (!_b9r) return;
+      var _b9pl = 0; arr.forEach(function (x) { if (x.gross_score > 0) _b9pl++; });
+      rows.push({ roster_id: p.roster_id, name: p.name, holes: _b9pl, total: _b9r.val, b9_nine: _b9r.nine });
+      return;
+    }
+    var stbl = ptCalcStablefordPoints(arr, round.course_id, pTee, p.handicap || 0, (s && s.ch != null) ? s.ch : null);
+    if (!stbl.holes_played) return;
+    var gross = 0; arr.forEach(function (x) { gross += x.gross_score; });
+    rows.push({ roster_id: p.roster_id, name: p.name, holes: stbl.holes_played,
+                total: rule === 'stableford' ? stbl.total_points : (rule === 'net' ? gross - chcp : gross) });
+  });
+  rows.sort(function (a, b) {
+    if (rule === 'stableford') return (b.total - a.total) || (b.holes - a.holes);
+    return (b.holes - a.holes) || (a.total - b.total);
+  });
+  return rows;
+};
+var ptEqRoster = window.ptEqRoster = function (cfg, roundId, gid, base, allGroups) {
+  try {
+    var e = cfg && cfg.equalize ? cfg.equalize[String(roundId)] : null;
+    var mv = e && Object.prototype.toString.call(e.moves) === '[object Array]' ? e.moves : [];
+    if (!mv.length) return base;
+    var pulled = {};
+    mv.forEach(function (m) { if (m.action === 'pull' && String(m.from_group) === String(gid)) pulled[String(m.roster_id)] = 1; });
+    var out = base.filter(function (pl) { return !pulled[String(pl.roster_id)]; });
+    mv.forEach(function (m) {
+      if (m.action !== 'double' || String(m.to_group) !== String(gid)) return;
+      var pl = null;
+      (allGroups || []).forEach(function (g) {
+        (g.players || []).forEach(function (q) { if (!pl && q.roster_id && String(q.roster_id) === String(m.roster_id)) pl = q; });
+      });
+      if (!pl) { try { (window.ptRoundTeams(cfg, { id: roundId }, allGroups || []) || []).forEach(function (g) { (g.players || []).forEach(function (q) { if (!pl && q && q.roster_id != null && String(q.roster_id) === String(m.roster_id)) pl = q; }); }); } catch (_e415) {} }
+      if (!pl) { ((cfg && cfg.event_roster) || []).forEach(function (p) { if (!pl && p && p.id != null && String(p.id) === String(m.roster_id)) pl = { roster_id: p.id, name: p.name || '', handicap: (p.hcp != null ? p.hcp : null) }; }); }
+      var dup = out.some(function (q) { return String(q.roster_id) === String(m.roster_id); });
+      if (pl && !dup) out = out.concat([pl]);
+    });
+    return out;
+  } catch (_e) { return base; }
+};
+var ptFr20XofNRows = window.ptFr20XofNRows = function (gf, round, groups, byP, evCfg, srv) {
+  srv = window._ptSrvCHFor(round, srv);
+  var p = ptTeamParse(gf); if (!p) return [];
+  var rOv = Object.assign({}, round, { format: gf });
+  var pct = ptXofNAllow(evCfg, rOv);
+  var _segf20 = (gf === (round && round.format)) ? ptSegFmtCfg(evCfg, rOv) : null;
+  var _pars230 = p.par ? (ptGetHolePars(round.course_id, round.tee) || null) : null;
+  var rows = [];
+  var _b142 = groups;
+  try { if (window.ptRoundTeams) _b142 = window.ptRoundTeams(evCfg, round, groups) || groups; }
+  catch (e142) { _b142 = groups; }
+  (_b142 || []).forEach(function (g) {
+    var mem = (g.players || []).filter(function (pl) { return pl.roster_id; });
+    mem = window.ptEqRoster(evCfg, round.id, g.id, mem, groups);
+    if (!mem.length) return;
+    var vals = mem.map(function (pl) {
+      var _s190 = srv ? srv[String(pl.roster_id)] : null;
+      return ptXofNHoleVals((byP || {})[String(pl.roster_id)] || {}, round.course_id, round.tee,
+                            window._ptHcpIdx(pl, round && round.id), pct, _s190, _segf20);
+    });
+    var _col244 = p.col ? ptColPick(vals, p) : null;
+    var holesCounted = 0, total = 0, thru = 0, _pre453 = [], _hc453 = [], _use456 = {};
+    var _tag456 = function (h6, x6, k6) { var i6 = vals.findIndex(function (v6) { return v6[h6] === x6; }); (_use456[h6] = _use456[h6] || []).push({ rid: String((mem[i6] || {}).roster_id), v: k6 === 'p' ? x6.pts : k6 === 'g' ? x6.gross : x6.net, k: k6 }); };
+    for (var h = 1; h <= 18; h++) {
+      _pre453[h] = total; _hc453[h] = holesCounted;
+      if (p.col) {
+        var _hasAny244 = false;
+        for (var _q244 = 0; _q244 < vals.length; _q244++) if (vals[_q244][h] != null) { _hasAny244 = true; break; }
+        if (_hasAny244) thru = h;
+        var _v244 = ptColHole(vals, _col244, p, h);
+        if (_v244 != null) { holesCounted++; total += _v244; _col244.forEach(function (c6) { _tag456(h, vals[c6][h], p.basis === 'stableford' ? 'p' : p.basis === 'gross' ? 'g' : 'n'); }); }
+        continue;
+      }
+      var need = Math.min(p.ccc ? ptCccCount(p.ccc, h - 1, 18) : p.seg ? ptSegCount(p.seg, h - 1, 18) : p.oe ? ptOeCount(p.oe, h - 1, 18) : p.par ? ptParCount(p.par, _pars230 ? _pars230[h - 1] : 4) : p.cbh ? p.cbh.counts[h - 1] : p.gn ? (p.gn.g + p.gn.n) : p.n1g ? 2 : p.count, mem.length);
+      var have = [];
+      vals.forEach(function (v) { if (v[h] != null) have.push(v[h]); });
+      if (have.length) thru = h;
+      if (!need || have.length < need) continue;
+      if (p.gn) {
+        var _r232 = ptGnHole(have.map(function (x) { return { g: x.gross, n: x.net }; }), p.gn.g, p.gn.n);
+        if (_r232 == null) continue;
+        holesCounted++; total += _r232.total;
+        _r232.gIdx.forEach(function (c6) { _tag456(h, have[c6], 'g'); }); _r232.nIdx.forEach(function (c6) { _tag456(h, have[c6], 'n'); });
+        continue;
+      }
+      if (p.n1g) {
+        var _minG5 = null;
+        for (var _g5 = 0; _g5 < have.length; _g5++) if (_minG5 == null || have[_g5].gross < _minG5) _minG5 = have[_g5].gross;
+        var _n1gBest2 = null, _n1gAt6 = null;
+        for (var _j5 = 0; _j5 < have.length; _j5++) {
+          if (have[_j5].gross !== _minG5) continue;
+          for (var _i5 = 0; _i5 < have.length; _i5++) {
+            if (_i5 === _j5) continue;
+            var _s5 = have[_j5].gross + have[_i5].net;
+            if (_n1gBest2 == null || _s5 < _n1gBest2) { _n1gBest2 = _s5; _n1gAt6 = [_j5, _i5]; }
+          }
+        }
+        if (_n1gBest2 == null) continue;
+        holesCounted++; total += _n1gBest2; _tag456(h, have[_n1gAt6[0]], 'g'); _tag456(h, have[_n1gAt6[1]], 'n');
+        continue;
+      }
+      var _bh242 = ptFbBasisAt(p, h);
+      have.sort(function (a, b) {
+        var va = _bh242 === 'stableford' ? -a.pts : (_bh242 === 'gross' ? a.gross : a.net);
+        var vb = _bh242 === 'stableford' ? -b.pts : (_bh242 === 'gross' ? b.gross : b.net);
+        return va - vb;
+      });
+      var sum = 0;
+      for (var i = 0; i < need; i++) sum += _bh242 === 'stableford' ? have[i].pts : (_bh242 === 'gross' ? have[i].gross : have[i].net);
+      for (var i6 = 0; i6 < need; i6++) _tag456(h, have[i6], _bh242 === 'stableford' ? 'p' : _bh242 === 'gross' ? 'g' : 'n');
+      holesCounted++; total += sum;
+    }
+    _pre453[19] = total; _hc453[19] = holesCounted;
+    var _ph453 = {}; for (var _h453 = 1; _h453 <= 18; _h453++) if (_hc453[_h453 + 1] > _hc453[_h453]) _ph453[_h453] = _pre453[_h453 + 1] - _pre453[_h453];
+    if (holesCounted) rows.push({ name: g.name || '—', holesCounted: holesCounted, total: total, thru: thru, group_id: g.id, per_hole: _ph453, used: _use456 });
+  });
+  return rows;
+};
+function ptFr218Cfg(cfg, roundId) {
+  var raw = cfg && cfg.matches ? cfg.matches[String(roundId)] : null;
+  if (!raw || !raw.length) return [];
+  var out = [];
+  for (var i = 0; i < raw.length && out.length < 12; i++) {
+    var m = raw[i] || {};
+    var t = m.type === '2v2' ? '2v2' : '1v1', n = t === '2v2' ? 2 : 1;
+    var a = (m.a || []).map(Number), b = (m.b || []).map(Number);
+    if (a.length !== n || b.length !== n) continue;
+    var all = a.concat(b), bad = false, seen = {};
+    for (var j = 0; j < all.length; j++) { if (!(all[j] > 0) || seen[all[j]]) { bad = true; break; } seen[all[j]] = 1; }
+    if (bad) continue;
+    var bet = Number(m.bet); if (!(bet >= 0 && bet <= 1000)) bet = 2;
+    out.push({ a: a, b: b, type: t, scoring: m.scoring === '1pt' ? '1pt' : 'hilow', bet: bet });
+    if (m.press === 'off') out[out.length - 1].press = 'off';
+  }
+  return out;
+}
+window.ptFr218Cfg = ptFr218Cfg;
+function ptFr218Ph(m, chOf) {
+  var ids = m.a.concat(m.b), chs = ids.map(chOf), lo = Math.min.apply(null, chs);
+  var ph = {}; ids.forEach(function (id, i) { ph[String(id)] = chs[i] - lo; });
+  return ph;
+}
+window.ptFr218Ph = ptFr218Ph;
+function ptFr218Holes(m, byP, ph, si) {
+  var hs = [];
+  var net = function (id, h) {
+    var g = (byP[String(id)] || {})[h];
+    if (!(g > 0)) return null;
+    return g - ptStrokesOnHole(ph[String(id)] || 0, (si && si[h - 1]) || h);
+  };
+  for (var h = 1; h <= 18; h++) {
+    var aN = m.a.map(function (id) { return net(id, h); }), bN = m.b.map(function (id) { return net(id, h); });
+    if (aN.concat(bN).some(function (v) { return v == null; })) { hs.push(null); continue; }
+    if (m.type === '2v2') {
+      var aLo = Math.min.apply(null, aN), aHi = Math.max.apply(null, aN);
+      var bLo = Math.min.apply(null, bN), bHi = Math.max.apply(null, bN);
+      if (m.scoring === '1pt') { hs.push(aLo < bLo ? 1 : bLo < aLo ? -1 : 0); continue; }
+      hs.push((aHi < bHi ? 1 : bHi < aHi ? -1 : 0) + (aLo < bLo ? 1 : bLo < aLo ? -1 : 0));
+      continue;
+    }
+    hs.push(aN[0] < bN[0] ? 1 : bN[0] < aN[0] ? -1 : 0);
+  }
+  return hs;
+}
+window.ptFr218Holes = ptFr218Holes;
+function ptFr218Model(cfg, round, players, byP, srvCH) {
+  var list = ptFr218Cfg(cfg, round.id);
+  if (!list.length) return { matches: [] };
+  var si = ptGetSI(round.course_id, round.tee);
+  var byId = {}; (players || []).forEach(function (p) { if (p.roster_id != null) byId[String(p.roster_id)] = p; });
+  var chOf = function (id) {
+    var srv = srvCH ? srvCH[String(id)] : null;
+    if (srv && srv.ch != null) return Math.round(Number(srv.ch));
+    var p = byId[String(id)] || {};
+    var td = ptResolveCourse(round.course_id, (srv && srv.tee) || round.tee);
+    return Math.round(ptCalcCourseHandicap(Number(p.handicap) || 0, td.slope, td.rating, td.par));
+  };
+  var out = [];
+  list.forEach(function (m) {
+    var nameOf = function (id) { var p = byId[String(id)]; return p ? p.name : ('#' + id); };
+    var ph = ptFr218Ph(m, chOf);
+    var holes = ptFr218Holes(m, byP, ph, si);
+    var games = computeMatchGames({ bet: m.bet, _holes218: holes, sideA: [], sideB: [], press: m.press === 'off' ? 'manual' : 'auto', presses: [] });
+    var thru = 0; for (var h = 0; h < 18; h++) { if (holes[h] == null) break; thru = h + 1; }
+    var dA = 0;
+    games.forEach(function (g) {
+      if (g.isFrontPress) {
+        [g.leg9, g.leg18].forEach(function (leg) {
+          if (!leg || leg.holesPlayed === 0) return;
+          if ((leg.settled && leg.winner && leg.winner !== 'tie') || (!leg.settled && leg.score !== 0)) dA += (leg.score > 0 ? 1 : -1) * m.bet;
+        });
+        return;
+      }
+      if (g.holesPlayed === 0) return;
+      if ((g.settled && g.winner && g.winner !== 'tie') || (!g.settled && g.score !== 0)) dA += (g.score > 0 ? 1 : -1) * g.value;
+    });
+    out.push({ m: m, aLbl: m.a.map(nameOf).join(' + '), bLbl: m.b.map(nameOf).join(' + '), games: games, thru: thru, dA: dA });
+  });
+  return { matches: out };
+}
+window.ptFr218Model = ptFr218Model;
+var _ptLbIndex = window._ptLbIndex = function (payload, scores, roundId) {
+  if (!payload) return { ok: false, reason: 'The worker did not answer.' };
+  if (payload.error) return { ok: false, reason: String(payload.error) + ' — organizer sign-in may have expired.' };
+  if (payload.unavailable) return { ok: false, reason: String(payload.unavailable) };
+  var st = (payload.standings || []).filter(function (e) { return e && e.entry_type === 'player'; });
+  if (!st.length) return { ok: false, reason: 'The worker has no scored players on this round yet.' };
+  var rbp = {};
+  (scores || []).forEach(function (s) {
+    if (s && s.player_id != null && s.roster_id != null) rbp[s.player_id] = s.roster_id;
+  });
+  var byRoster = {}, byName = {};
+  st.forEach(function (e) {
+    var d = e.data || {};
+    var rec = { gross: e.gross, net: e.net, points: e.points, holes: e.holes_played,
+                ch: d.course_handicap, ph: (d.playing_handicap != null ? d.playing_handicap : d.course_handicap),
+                hcpSource: d.hcp_source || null, idx: d.handicap,
+                tee: d.tee || null, roundTee: d.round_tee || null,
+                rating: d.rating, slope: d.slope, er: d.er || null, name: e.name };
+    var rid = d.roster_id != null ? d.roster_id : rbp[d.player_id];
+    if (rid != null) byRoster[String(rid)] = rec;
+    if (e.name) byName[String(e.name).trim().toLowerCase()] = rec;
+  });
+  if (roundId != null) { try { window._ptSrvCHPut(roundId, byRoster); } catch (_e193) { } }
+  return { ok: true, byRoster: byRoster, byName: byName, count: st.length };
+};
+function ptXofNCourseHdcp(courseId, tee, hdcpIndex, pct, srv) {
+  if (srv && srv.ch != null) return Math.round(Number(srv.ch) * (pct || 100) / 100);
+  var td = ptResolveCourse(courseId, tee);
+  return Math.round(ptCalcCourseHandicap(hdcpIndex || 0, td.slope, td.rating, td.par) * (pct || 100) / 100);
+}
+window.ptXofNCourseHdcp = ptXofNCourseHdcp;
+function ptXofNHoleVals(grossByHole, courseId, tee, hdcpIndex, pct, srv, segf) {
+  var _t190 = (srv && srv.tee) ? srv.tee : tee;
+  var si = ptGetSI(courseId, _t190), pars = ptGetHolePars(courseId, _t190);
+  var chcp = ptXofNCourseHdcp(courseId, _t190, hdcpIndex, pct, srv);
+  var _chSeg = segf ? segf.alw.map(function (a) { return ptXofNCourseHdcp(courseId, _t190, hdcpIndex, a, srv); }) : null;
+  var _ggStk = (segf && segf.mode === 'gg') ? ptSegGgStrokes(segf, ptSegGgPh(segf, courseId, _t190, hdcpIndex, srv), si) : null;
+  var out = {};
+  Object.keys(grossByHole).forEach(function(h) {
+    var hIdx = parseInt(h) - 1; if (hIdx < 0 || hIdx > 17) return;
+    var gross = grossByHole[h]; if (!gross || gross <= 0) return;
+    var holeSI = si ? si[hIdx] : (hIdx + 1);
+    var holePar = pars ? pars[hIdx] : 4;
+    var net = gross - (_ggStk ? (_ggStk[hIdx] || 0) : ptStrokesOnHole(_chSeg ? _chSeg[ptSegIdxAt(_chSeg.length, hIdx, 18)] : chcp, holeSI));
+    out[h] = { gross: gross, net: net, pts: ptStablefordPts(holePar - net, gross) };
+  });
+  return out;
+}
+window.ptXofNHoleVals = ptXofNHoleVals;
+function ptXofNSortRows(rows, basis, useFold) {
+  var r = rows.slice();
+  r.sort(function(a, b) {
+    if (useFold) return ((b._foldTot || 0) - (a._foldTot || 0)) || (b.holesCounted - a.holesCounted);
+    if (basis === 'stableford') return (b.total - a.total) || (b.holesCounted - a.holesCounted);
+    return (b.holesCounted - a.holesCounted) || (a.total - b.total);
+  });
+  return r;
+}
+window.ptXofNSortRows = ptXofNSortRows;
+/* the page's own rows in, the app's games card out */
+return { games: function (d) {
+  var g = d.games || {}, r = d.round || {}, w = g.wizard, men = g.men || {}, byP = {}, rid = {}, k;
+  if (!w) return '';
+  PARDS_COURSES = [{ id: r.course_id, name: '', par: null, si: null, tees: Object.keys(g.par || {}).map(function (t) { return { name: t, pars: g.par[t], handicaps: (g.si || {})[t] || null }; }) }];
+  window.PARDS_COURSES = PARDS_COURSES;
+  (d.standings || []).forEach(function (e) { var x = e.data || {}, m = men[String(x.player_id)]; if (m == null) return; rid[String(x.player_id)] = m; var o = {}; for (k in (x.scores_by_hole || {})) if (x.scores_by_hole[k] > 0) o[k] = x.scores_by_hole[k]; if (Object.keys(o).length) byP[String(m)] = o; });
+  window._ptLbIndex(d, Object.keys(rid).map(function (p) { return { player_id: p, roster_id: rid[p] }; }), r.id);
+  var cfg = { wizard: {} }; cfg.wizard[String(r.id)] = w;
+  return window._ptFr460Games({ cfg: cfg, groups: [] }, { r: r, lb: d, byP: byP, rid: rid });
+} };
+})();
 
 function gid(id) { return document.getElementById(id); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -1370,6 +2915,14 @@ function segCard(rows, g, round) {
   h += '<div class="skFoot">' + m.field + ' in · top three per segment, ties included; tied men share the places they straddle · whole dollars, the pot squares off' + '</div></div>';
   return h;
 }
+/* UTC off the server, the viewer's own clock on the page */
+function lvClock(u) {
+  var d = new Date(String(u).trim().replace(' ', 'T') + 'Z'); if (isNaN(d.getTime())) return 'just now';
+  var t = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  return d.toDateString() === new Date().toDateString() ? t : d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) + ', ' + t;
+}
+/* FR-462 — one card per game, the newest score on the page decides the clock */
+function lvNewest(rows) { return rows.reduce(function (a, x) { return x.updated_at && String(x.updated_at) > a ? String(x.updated_at) : a; }, ''); }
 function skinsCard(rows, g) {
   var m = skModel(rows, g); if (!m) return '';
   var h = '<div class="card"><div class="skHd">💰 Skins <span style="color:var(--dim);letter-spacing:.3px;text-transform:none;font-size:11px">' + esc(SK_BASIS_LABEL[m.basis] || m.basis) + '</span>'
@@ -1479,7 +3032,10 @@ function paintBoard(d) {
   h += '</div>';
   try { h += segCard(rows, d.games, round); } catch (_e362) {}   /* FR-362 (v1.35) — Par Points by segment, the main game, above skins */
   try { h += skinsCard(rows, d.games); } catch (_e361) {}   /* FR-361 (v1.34) — skins are part of the board */
-  h += '<div class="note">Updated ' + (rows.length && rows[0].updated_at ? esc(rows[0].updated_at) + ' UTC' : 'just now') + '</div>';
+  var _w462 = '';
+  try { if (d.games && d.games.wizard) _w462 = PTW.games(d); } catch (_e462) { try { console.warn('[FR-462]', _e462); } catch (_x) {} }
+  if (_w462) h += '<div class="wz">' + _w462 + '</div>';   /* FR-462 (v1.50) — the day's games, by the wizard's own engine */
+  h += '<div class="note">Updated ' + (lvNewest(rows) ? esc(lvClock(lvNewest(rows))) : 'just now') + '</div>';
   if (_dr && _dDone) h += draftFinal(_dr);
   gid('app').innerHTML = h;
   Object.keys(S.open).forEach(function (k) { var el = gid(k); if (el && S.open[k]) el.className = 'det on';
